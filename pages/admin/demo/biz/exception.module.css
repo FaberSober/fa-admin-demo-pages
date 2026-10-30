@@ -1,0 +1,132 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--exception-demo-border);
+  border-radius: 12px;
+  background: var(--exception-demo-surface);
+  overflow: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px 8px;
+  flex-shrink: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: var(--exception-demo-muted);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.tabs {
+  padding: 0 24px 20px;
+  flex-shrink: 0;
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.state {
+  height: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  gap: 8px;
+}
+
+.code {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  flex-shrink: 0;
+  border-block: 1px solid var(--exception-demo-border);
+  background: var(--exception-demo-soft);
+  color: var(--exception-demo-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.previewBar strong {
+  color: var(--exception-demo-primary);
+  font-weight: 600;
+}
+
+.separator {
+  margin-inline: 10px;
+}
+
+.preview {
+  position: relative;
+  min-height: 440px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 24px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--exception-demo-border);
+  color: var(--exception-demo-muted);
+  font-size: 12px;
+  line-height: 22px;
+}
+
+@media (max-width: 640px) {
+  .header, .previewBar, .feedback {
+    padding-inline: 16px;
+  }
+
+  .tabs {
+    padding-inline: 16px;
+  }
+
+  .states {
+    gap: 8px;
+  }
+
+  .state {
+    flex: 1 1 140px;
+    justify-content: flex-start;
+  }
+}
