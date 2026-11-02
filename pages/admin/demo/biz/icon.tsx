@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Space } from 'antd';
 import { IconSelect } from "@/components";
-import { Icon } from '@iconify/react';
+import Icon from '@features/fa-admin-pages/components/icons/FaIconPro';
 
 /**
  * @author xu.pengfei
