@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { get } from 'lodash';
 import { Button, DatePicker, Form, Input } from 'antd';
-import { EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { useApiLoading, BaseBoolRadio, type CommonModalProps, DictDataSelector, DictEnumApiSelector, DragModal, FaHref, FaUtils } from '@fa/ui';
+import { PlusOutlined } from '@ant-design/icons';
+import { useApiLoading, BaseBoolRadio, type CommonModalProps, DictDataSelector, DictEnumApiSelector, DragModal, FaUtils } from '@fa/ui';
 import { studentApi as api } from '@/services';
 import type { Demo } from '@/types';
 
@@ -74,7 +74,11 @@ export default function StudentModal({ children, title, record, fetchFinish, add
             新增
           </Button>
         )}
-        {editBtn && <FaHref icon={<EditOutlined />} text="编辑" />}
+        {editBtn && (
+          <Button className="fa-table-row-action" type="text" size="small">
+            编辑
+          </Button>
+        )}
       </span>
       <DragModal
         title={title}

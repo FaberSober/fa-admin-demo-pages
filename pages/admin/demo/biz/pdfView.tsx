@@ -15,8 +15,8 @@ const OnlyofficeEditor = lazy(() => import('@features/fa-admin-pages/components/
 
 const exampleUrl = '/plugins/pdfjs/test.pdf';
 const previewMethods = [
-  { key: 'react-pdf', label: 'ReactPdfView', description: '基于 PDF.js，支持缩放、搜索、缩略图与文字选择。' },
   { key: 'file-viewer', label: 'FileViewer', description: '与后台统一文件预览使用相同的文档渲染组件。' },
+  { key: 'react-pdf', label: 'ReactPdfView', description: '基于 PDF.js，支持缩放、搜索、缩略图与文字选择。' },
   { key: 'kk-file-view', label: 'kkFileView', description: '通过 kkFileView 服务预览，需先上传 PDF 并配置可用的预览服务。' },
   { key: 'onlyoffice', label: 'ONLYOFFICE', description: '通过 ONLYOFFICE 文档服务以只读模式打开，需先上传 PDF。' },
 ] as const;
@@ -85,7 +85,7 @@ export default function PdfPreviewDemo() {
         <span className={styles.filename} title={filename}>{filename}</span>
         <Tag bordered={false}>{uploadedPdf ? '已上传文件' : '内置示例'}</Tag>
       </div>
-      <Tabs className={styles.tabs} style={{ height: 0 }} defaultActiveKey="react-pdf" destroyOnHidden items={previewMethods.map((method) => ({
+      <Tabs className={styles.tabs} style={{ height: 0 }} defaultActiveKey={previewMethods[0].key} destroyOnHidden items={previewMethods.map((method) => ({
         key: method.key,
         label: method.label,
         children: <div className={styles.panel}>

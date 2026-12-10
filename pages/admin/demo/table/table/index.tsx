@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space, Tag } from 'antd';
 import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, type FaberTable, useDelete, useExport, useTableQueryParams } from '@fa/ui';
+import { CompactSystemList, compactSystemColumns } from '@features/fa-admin-pages/components';
 import { studentApi as api } from '@/services';
 import type { Demo } from '@/types';
 import StudentModal from './modal/StudentModal';
@@ -24,7 +25,7 @@ export default function DemoTableSimpleTable() {
   /** 生成表格字段List */
   const columns = useMemo(() => {
     const { sorter } = queryParams;
-    return [
+    return compactSystemColumns<Demo.Student>([
       BaseTableUtils.genIdColumn('ID', 'id', 70, sorter),
       BaseTableUtils.genSimpleSorterColumn('学生名', 'name', 110, sorter),
       BaseTableUtils.genSimpleSorterColumn('年龄', 'age', 60, sorter),
@@ -47,9 +48,9 @@ export default function DemoTableSimpleTable() {
         title: '操作',
         dataIndex: 'opr',
         render: (_, r) => (
-          <Space>
+          <Space size={4}>
             <StudentModal editBtn title={`编辑${serviceName}信息`} record={r} fetchFinish={fetchPageList} />
-            <AuthDelBtn handleDelete={() => handleDelete(r.id)} />
+            <AuthDelBtn showIcon={false} handleDelete={() => handleDelete(r.id)} />
           </Space>
         ),
         width: 120,
@@ -57,34 +58,37 @@ export default function DemoTableSimpleTable() {
         tcRequired: true,
         tcType: 'menu',
       },
-    ] as FaberTable.ColumnsProp<Demo.Student>[];
+    ] as FaberTable.ColumnsProp<Demo.Student>[], ['age', 'birthday']);
   }, [queryParams.sorter, dicts, fetchPageList, handleDelete]);
 
   return (
-    <div className="fa-full-content-p12 fa-flex-column fa-content">
-      <div className="fa-flex-row-center fa-p8">
-        <div className="fa-h3">{serviceName}</div>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          <Form form={form} layout="inline" onFinish={setFormValues}>
-            <Form.Item name="name" label="姓名">
-              <Input placeholder="请输入姓名" allowClear />
-            </Form.Item>
-
-            <Space>
-              <Button htmlType="submit" loading={loading} icon={<SearchOutlined />}>查询</Button>
-              <Button onClick={() => clearForm(form)}>重置</Button>
-              <StudentModal addBtn title={`新增${serviceName}信息`} fetchFinish={fetchPageList} />
-              <Button loading={exporting} icon={<DownloadOutlined />} onClick={fetchExportExcel}>导出</Button>
-            </Space>
-          </Form>
-        </div>
-      </div>
-
+    <CompactSystemList
+      title={serviceName}
+      query={
+        <Form form={form} layout="inline" colon={false} className="fa-system-list-query" onFinish={setFormValues}>
+          <Form.Item name="name" label="姓名">
+            <Input placeholder="请输入姓名" allowClear />
+          </Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit" loading={loading} icon={<SearchOutlined />}>查询</Button>
+            <Button onClick={() => clearForm(form)}>重置</Button>
+          </Space>
+        </Form>
+      }
+    >
       <BaseBizTable
+        className="fa-system-list-table"
+        columnConfigInToolbar
+        topBtns={
+          <Space className="fa-system-list-top-actions" wrap>
+            <StudentModal addBtn title={`新增${serviceName}信息`} fetchFinish={fetchPageList} />
+            <Button loading={exporting} icon={<DownloadOutlined />} onClick={fetchExportExcel}>导出</Button>
+          </Space>
+        }
         rowKey="id"
         biz={biz}
         columns={columns}
-        pagination={paginationProps}
+        pagination={{ ...paginationProps, size: 'small' }}
         loading={loading}
         dataSource={list}
         onChange={handleTableChange}
@@ -103,6 +107,6 @@ export default function DemoTableSimpleTable() {
         // rowClickSelected
         // rowClickSingleSelected={false}
       />
-    </div>
+    </CompactSystemList>
   );
 }
