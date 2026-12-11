@@ -1,3 +1,4 @@
+import { TableActionButton } from '@fa/ui';
 import { ReloadOutlined, SearchOutlined, SendOutlined } from '@ant-design/icons';
 import type { Fa } from '@fa/ui';
 import type { PushTest } from '@/types';
@@ -355,15 +356,14 @@ export default function UniPushTestConsole() {
       dataIndex: 'testId',
       width: 88,
       render: (testId: string) => (
-        <Button
-          type="link"
+        <TableActionButton
           onClick={() => {
             const run = recentRuns.find((item) => item?.testId === testId);
             if (run) handleViewRun(run);
           }}
         >
           查看结果
-        </Button>
+        </TableActionButton>
       ),
     },
   ];

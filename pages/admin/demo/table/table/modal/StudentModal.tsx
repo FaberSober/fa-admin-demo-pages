@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { get } from 'lodash';
 import { Button, DatePicker, Form, Input } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { useApiLoading, BaseBoolRadio, type CommonModalProps, DictDataSelector, DictEnumApiSelector, DragModal, FaUtils } from '@fa/ui';
+import { TableActionButton, useApiLoading, BaseBoolRadio, type CommonModalProps, DictDataSelector, DictEnumApiSelector, DragModal, FaUtils } from '@fa/ui';
 import { studentApi as api } from '@/services';
 import type { Demo } from '@/types';
 
@@ -75,9 +75,9 @@ export default function StudentModal({ children, title, record, fetchFinish, add
           </Button>
         )}
         {editBtn && (
-          <Button className="fa-table-row-action" type="text" size="small">
+          <TableActionButton>
             编辑
-          </Button>
+          </TableActionButton>
         )}
       </span>
       <DragModal
