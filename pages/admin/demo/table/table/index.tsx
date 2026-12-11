@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space, Tag } from 'antd';
-import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, type FaberTable, useDelete, useExport, useTableQueryParams } from '@fa/ui';
+import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, type FaberTable, useDelete, ExportExcelButton, useTableQueryParams } from '@fa/ui';
 import { CompactSystemList, compactSystemColumns } from '@features/fa-admin-pages/components';
 import { studentApi as api } from '@/services';
 import type { Demo } from '@/types';
@@ -20,7 +20,6 @@ export default function DemoTableSimpleTable() {
     useTableQueryParams<Demo.Student>(api.page, {}, serviceName);
 
   const [handleDelete] = useDelete<number>(api.remove, fetchPageList, serviceName);
-  const [exporting, fetchExportExcel] = useExport(api.exportExcel, queryParams);
 
   /** 生成表格字段List */
   const columns = useMemo(() => {
@@ -82,7 +81,7 @@ export default function DemoTableSimpleTable() {
         topBtns={
           <Space className="fa-system-list-top-actions" wrap>
             <StudentModal addBtn title={`新增${serviceName}信息`} fetchFinish={fetchPageList} />
-            <Button loading={exporting} icon={<DownloadOutlined />} onClick={fetchExportExcel}>导出</Button>
+            <ExportExcelButton exportApi={api.exportExcel} queryParams={queryParams} />
           </Space>
         }
         rowKey="id"
