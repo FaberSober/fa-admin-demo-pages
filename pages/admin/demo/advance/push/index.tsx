@@ -354,15 +354,16 @@ export default function UniPushTestConsole() {
     {
       title: '操作',
       dataIndex: 'testId',
-      width: 88,
+      width: 40,
       render: (testId: string) => (
         <TableActionButton
+          title="查看结果"
           onClick={() => {
             const run = recentRuns.find((item) => item?.testId === testId);
             if (run) handleViewRun(run);
           }}
         >
-          查看结果
+          结果
         </TableActionButton>
       ),
     },
