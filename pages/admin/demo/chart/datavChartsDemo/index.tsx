@@ -3,8 +3,7 @@ import { useState, useEffect } from 'react';
 import DatavBarChartDemo from './cube/chart/DatavBarChartDemo';
 import DatavLineChartDemo from './cube/chart/DatavLineChartDemo';
 import DatavRingChartDemo from './cube/chart/DatavRingChartDemo';
-import DatavMapBoxDemo from './cube/map/DatavMapBoxDemo';
-import DatavMapBoxWith3DModelDemo from './cube/map/DatavMapBoxWith3DModelDemo';
+import DistrictMap from './cube/map/DistrictMap';
 
 /**
  * @author xu.pengfei
@@ -43,12 +42,7 @@ export default function DatavChartsDemo() {
       </Card>
       <Card title="地图" className="fa-mb12">
         <div style={{ width: 800, height: 400 }}>
-          <DatavMapBoxDemo />
-        </div>
-      </Card>
-      <Card title="地图（含3D模型）" className="fa-mb12">
-        <div style={{ width: 800, height: 400 }}>
-          <DatavMapBoxWith3DModelDemo />
+          <DistrictMap />
         </div>
       </Card>
     </div>

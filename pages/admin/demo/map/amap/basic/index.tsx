@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Map, MapTypeControl, Marker} from '@uiw/react-amap';
+import AMapLayout from '@features/fa-admin-pages/layout/amap/AMapLayout';
+import { Map, Marker } from '@features/fa-admin-pages/components/map/NativeMap';
 import {Button, Card, Input, message} from "antd";
 import AMapAutoComplete from "@features/fa-admin-pages/components/map/AMapAutoComplete";
 import AMapSearchSelect from "@features/fa-admin-pages/components/map/AMapSearchSelect";
@@ -11,6 +12,10 @@ import AMapSearchSelect from "@features/fa-admin-pages/components/map/AMapSearch
  * @date 2023/4/21 11:01
  */
 export default function AMapBasic() {
+  return <AMapLayout><BasicMap /></AMapLayout>;
+}
+
+function BasicMap() {
   const geocoderRef = useRef<any>()
 
   const [pos, setPos] = useState<any>()
@@ -23,19 +28,13 @@ export default function AMapBasic() {
   const [address2, setAddress2] = useState<string>('')
 
   useEffect(() => {
-    AMap.plugin(['AMap.Geocoder'], () => {
-      const geocoder = new AMap.Geocoder({
-        // city 指定进行编码查询的城市，支持传入城市名、adcode 和 citycode
-        city: '全国'
-      })
-      geocoderRef.current = geocoder;
-    })
+    geocoderRef.current = new window.AMap.Geocoder({ city: '全国' });
   }, [])
 
   // 使用geocoder做地理/逆地理编码
   function handleAddressToPos() {
     if (geocoderRef.current === undefined) return;
-    geocoderRef.current.getLocation('北京市海淀区苏州街', (status:any, result:any) => {
+    geocoderRef.current.getLocation(address1, (status:any, result:any) => {
       console.log('status', status, 'result', result)
       setStatus1(status)
       if (status === 'complete' && result.info === 'OK') {
@@ -78,7 +77,7 @@ export default function AMapBasic() {
             setPos([event.lnglat.lng, event.lnglat.lat])
           }}
         >
-          {pos && <Marker position={new AMap.LngLat(pos[0], pos[1])}/>}
+          {pos && <Marker position={pos}/>}
         </Map>
         <div>
           点击拾取坐标：lng: {pos && pos[0]}, lat: {pos && pos[1]}
@@ -120,10 +119,8 @@ export default function AMapBasic() {
         />
       </Card>
 
-      <Card title="MapTypeControl 涂层类型切换" className="fa-mb12">
-        <Map style={{height: 200, width: 600}}>
-          <MapTypeControl offset={[10, 10]} position="RT" />
-        </Map>
+      <Card title="地图类型切换" className="fa-mb12">
+        <Map style={{height: 200, width: 600}} control="RT" />
       </Card>
 
       <div style={{height: 500 }} />

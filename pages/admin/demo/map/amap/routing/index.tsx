@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {Map, MapTypeControl, Marker} from '@uiw/react-amap';
+import React, { useRef, useState } from 'react';
+import { Map, Marker } from '@features/fa-admin-pages/components/map/NativeMap';
 import { Badge, Button, Checkbox, Input, message, Modal, Slider, Space, Tag, Tooltip } from "antd";
 import { FaUtils, FaResizeHorizontal, FaFlexRestLayout } from "@fa/ui";
-import { find, findIndex, isNil, max, maxBy, min, minBy, trim } from "lodash";
+import { escape, findIndex, isNil, max, maxBy, min, trim } from "lodash";
 import { LockOutlined, PlusOutlined, UnlockOutlined } from "@ant-design/icons";
 import similarity from "similarity";
 import './index.scss'
@@ -112,10 +112,7 @@ export default function AMapRouting() {
   const drivingRef = useRef<any>();
   const placeSearchRef = useRef<any>();
 
-  useEffect(() => {
-    console.log('mapRef:', mapRef)
-    // handleReadCache()
-  }, []);
+
 
   function handleEditRoute(item: Route) {
     setMode('road')
@@ -128,7 +125,7 @@ export default function AMapRouting() {
 
   function initPlugins() {
     // 搜索：https://lbs.amap.com/api/javascript-api-v2/tutorails/search-poi
-    placeSearchRef.current = new AMap.PlaceSearch({
+    placeSearchRef.current = new window.AMap.PlaceSearch({
       pageSize: 10, //单页显示结果条数
       pageIndex: 1, //页码
       // city: "010", //兴趣点城市
@@ -139,8 +136,8 @@ export default function AMapRouting() {
     });
 
     // 路线规划：https://lbs.amap.com/api/javascript-api-v2/tutorails/car-dir
-    drivingRef.current = new AMap.Driving({
-      map: mapRef.current.map,
+    drivingRef.current = new window.AMap.Driving({
+      map: mapRef.current,
       panel: "fa-driving-panel", //参数值为你页面定义容器的 id 值<div id="my-panel"></div>
     });
   }
@@ -180,7 +177,7 @@ export default function AMapRouting() {
     }
     setSearchResults(sr)
     if (clickJump && sr && sr[0]) {
-      mapRef.current.map.panTo([sr[0].lng, sr[0].lat])
+      mapRef.current.panTo([sr[0].lng, sr[0].lat])
     }
   }
 
@@ -296,15 +293,15 @@ export default function AMapRouting() {
     if (isNil(item.loc)) {
       return;
     }
-    mapRef.current.map.panTo([item.loc.lng, item.loc.lat])
+    mapRef.current.panTo([item.loc.lng, item.loc.lat])
   }
 
   function handleClickSearchResult(item: SearchPOI) {
-    mapRef.current.map.panTo([item.lng, item.lat])
+    mapRef.current.panTo([item.lng, item.lat])
   }
 
   function handleSelSearchResult(item: SearchPOI) {
-    mapRef.current.map.panTo([item.lng, item.lat])
+    mapRef.current.panTo([item.lng, item.lat])
     handleSelRoadEditingLoc(item.lng, item.lat)
   }
 
@@ -436,7 +433,7 @@ export default function AMapRouting() {
         sr1.forEach(sr => {
           let distance = 0;
           if (preRoad?.loc) {
-            distance = AMap.GeometryUtil.distance([preRoad.loc.lng, preRoad.loc.lat], [sr.lng, sr.lat])
+            distance = window.AMap.GeometryUtil.distance([preRoad.loc.lng, preRoad.loc.lat], [sr.lng, sr.lat])
           }
           sr.distance = distance
           sr.similarity = distance
@@ -539,9 +536,9 @@ export default function AMapRouting() {
     //   { keyword: '北京市地震局（公交站）',city:'北京' },
     //   { keyword: '亦庄文化园（地铁站）',city:'北京' }
     // ]
-    const startPoint = new AMap.LngLat(start.loc.lng, start.loc.lat)
-    const endPoint = new AMap.LngLat(end.loc.lng, end.loc.lat)
-    const waypoints = roads.slice(1, roads.length - 1).filter(i => i.loc).map(i => new AMap.LngLat(i.loc!.lng, i.loc!.lat))
+    const startPoint = new window.AMap.LngLat(start.loc.lng, start.loc.lat)
+    const endPoint = new window.AMap.LngLat(end.loc.lng, end.loc.lat)
+    const waypoints = roads.slice(1, roads.length - 1).filter(i => i.loc).map(i => new window.AMap.LngLat(i.loc!.lng, i.loc!.lat))
     //获取起终点规划线路
     driving.search(startPoint, endPoint, {waypoints}, function (status: any, result: any) {
       setPlaning(false)
@@ -577,7 +574,7 @@ export default function AMapRouting() {
       let preDistance = undefined;
       for (let i = 0; i < stepPathList.length; i++) {
         const step = stepPathList[i]
-        const distance = AMap.GeometryUtil.distance(roadLoc, [step.lng, step.lat])
+        const distance = window.AMap.GeometryUtil.distance(roadLoc, [step.lng, step.lat])
         if (minDistance === undefined) {
           minDistance = distance;
         }
@@ -618,7 +615,7 @@ export default function AMapRouting() {
   return (
     <div className="fa-full-content fa-bg-white fa-routing">
       <Map
-        ref={mapRef}
+        control="RB"
         style={{height: '100%', width: '100%'}}
         onClick={(event: any) => {
           // console.log('点击事件！', event);
@@ -626,14 +623,12 @@ export default function AMapRouting() {
             handleSelRoadEditingLoc(event.lnglat.lng, event.lnglat.lat)
           }
         }}
-        onComplete={() => initPlugins()}
+        onReady={map => { mapRef.current = map; initPlugins(); }}
       >
-        <MapTypeControl
-          offset={[10, 110]}
-          position="RB"
-        />
 
-        {roads.filter(i => i.loc).map(i => {
+
+        {roads.map(i => {
+          if (!i.loc) return null;
           const prefix = i.type === 'start' ? '起点' :
                           i.type === 'end' ? '终点' : '途径'
           const bgColor = i.type === 'start' ? 'lightcyan' :
@@ -641,14 +636,13 @@ export default function AMapRouting() {
           return (
             <Marker
               key={i.id}
-              visible
               title={i.name}
-              position={new AMap.LngLat(i.loc.lng, i.loc.lat)}
+              position={[i.loc.lng, i.loc.lat]}
               label={{
                 // 设置文本标注偏移量
-                // offset: new AMap.Pixel(20, 20),
+                // offset: new window.AMap.Pixel(20, 20),
                 // 设置文本标注内容
-                content: `<div class="fa-marker-info" style="background: ${bgColor}">${prefix}：${i.name}</div>`,
+                content: `<div class="fa-marker-info" style="background: ${bgColor}">${prefix}：${escape(i.name)}</div>`,
                 // 设置文本标注方位
                 direction: 'top'
               }}
@@ -659,14 +653,13 @@ export default function AMapRouting() {
         {searchResults.map(i => (
           <Marker
             key={i.id}
-            visible
             title={i.name}
-            position={new AMap.LngLat(i.lng, i.lat)}
+            position={[i.lng, i.lat]}
             label={{
               // 设置文本标注偏移量
-              // offset: new AMap.Pixel(20, 20),
+              // offset: new window.AMap.Pixel(20, 20),
               // 设置文本标注内容
-              content: `<div class="fa-marker-info">${i.name}</div>`,
+              content: `<div class="fa-marker-info">${escape(i.name)}</div>`,
               // 设置文本标注方位
               direction: 'top'
             }}
@@ -763,7 +756,7 @@ export default function AMapRouting() {
                 onChange={e => setSearch(e.target.value)}
                 allowClear
                 onClear={() => setSearchResults([])}
-                onSearch={(value, event, source) => source?.source === 'input' && handleAddressSearch(value, searchType||'', roadEditing)}
+                onSearch={(value, _event, source) => source?.source === 'input' && handleAddressSearch(value, searchType||'', roadEditing)}
               />
             </div>
             <div className="fa-text-center fa-p4">
