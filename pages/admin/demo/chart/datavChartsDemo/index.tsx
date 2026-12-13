@@ -1,10 +1,8 @@
 import { Card } from 'antd';
-import React, { useState, useEffect } from 'react';
-import DatavChinaMapDemo from './cube/map/DatavChinaMapDemo';
+import { useState, useEffect } from 'react';
 import DatavBarChartDemo from './cube/chart/DatavBarChartDemo';
 import DatavLineChartDemo from './cube/chart/DatavLineChartDemo';
 import DatavRingChartDemo from './cube/chart/DatavRingChartDemo';
-import DatavChinaMapAMapDemo from './cube/map/DatavChinaMapAMapDemo';
 import DatavMapBoxDemo from './cube/map/DatavMapBoxDemo';
 import DatavMapBoxWith3DModelDemo from './cube/map/DatavMapBoxWith3DModelDemo';
 
@@ -41,16 +39,6 @@ export default function DatavChartsDemo() {
       <Card title="环状图" className="fa-mb12">
         <div style={{ width: 800, height: 300 }}>
           <DatavRingChartDemo data={data} />
-        </div>
-      </Card>
-      <Card title="地图" className="fa-mb12">
-        <div style={{ width: 800, height: 400 }}>
-          <DatavChinaMapDemo />
-        </div>
-      </Card>
-      <Card title="地图" className="fa-mb12">
-        <div style={{ width: 800, height: 400 }}>
-          <DatavChinaMapAMapDemo />
         </div>
       </Card>
       <Card title="地图" className="fa-mb12">

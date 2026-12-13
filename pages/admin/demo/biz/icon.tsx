@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Card, Flex, Space, Typography } from 'antd';
 import { FaIconDisplay, FaIconPicker, type FaIconValue } from '@features/fa-admin-pages/components/icons';
 import { IconSelect } from "@/components";
-import Icon from '@features/fa-admin-pages/components/icons/FaIconPro';
+import { Icon as MdiIcon } from '@iconify/react/offline';
+import mdi from '@features/fa-admin-pages/components/icons/mdi-common.json';
 
 /**
  * @author xu.pengfei
@@ -14,19 +15,19 @@ export default function IconIndex() {
 
   return (
     <div className="fa-full-content-p12" style={{ fontSize: '30px' }}>
-      <Card title="使用@iconify/react" className="fa-mb12">
+      <Card title="本地 MDI 图标" className="fa-mb12">
         <p>可以自定义大小：</p>
         <Space>
-          <Icon icon="mdi:rocket-launch" fontSize="10px" />
-          <Icon icon="mdi:rocket-launch" fontSize="20px" />
-          <Icon icon="mdi:rocket-launch" fontSize="30px" />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="10px" />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="20px" />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="30px" />
         </Space>
         <p>可以自定义修改颜色：</p>
         <Space>
-          <Icon icon="mdi:rocket-launch" fontSize="30px" style={{ color: '#f50' }} />
-          <Icon icon="mdi:rocket-launch" fontSize="30px" style={{ color: 'rgb(45, 183, 245)' }} />
-          <Icon icon="mdi:rocket-launch" fontSize="30px" style={{ color: 'hsl(102, 53%, 61%)' }} />
-          <Icon icon="mdi:rocket-launch" fontSize="30px" style={{ color: 'hwb(205 6% 9%)' }} />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="30px" style={{ color: '#f50' }} />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="30px" style={{ color: 'rgb(45, 183, 245)' }} />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="30px" style={{ color: 'hsl(102, 53%, 61%)' }} />
+          <MdiIcon icon={mdi["rocket-launch"]} fontSize="30px" style={{ color: 'hwb(205 6% 9%)' }} />
         </Space>
       </Card>
 
