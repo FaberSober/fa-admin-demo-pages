@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space, Tag } from 'antd';
-import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, type FaberTable, useDelete, ExportExcelButton, useTableQueryParams } from '@fa/ui';
-import { CompactSystemList, compactSystemColumns } from '@features/fa-admin-pages/components';
+import { CompactSystemList, compactSystemColumns, AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, type FaberTable, useDelete, ExportExcelButton, useTableQueryParams } from '@fa/ui';
 import { studentApi as api } from '@/services';
 import type { Demo } from '@/types';
 import StudentModal from './modal/StudentModal';
