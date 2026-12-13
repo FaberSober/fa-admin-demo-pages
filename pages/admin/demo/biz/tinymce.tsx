@@ -1,12 +1,13 @@
 import React from 'react';
 import { Button, Card, Form, Input, Modal } from 'antd';
-import {BaseTinyMCE, FaUtils} from '@fa/ui';
+import { BaseTiptap } from '@fa/ui';
 
 /**
+ * 富文本编辑器示例
  * @author xu.pengfei
  * @date 2022/10/12
  */
-export default function tinymce() {
+export default function EditorDemo() {
   const [form] = Form.useForm();
 
   function handleFinish(fieldValues: any) {
@@ -23,40 +24,21 @@ export default function tinymce() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="直接使用" className="fa-mb12">
-        <BaseTinyMCE style={{ width: 800, height: 300 }} />
+      <Card title="完整模式（含斜杠命令与字数统计）" className="fa-mb12">
+        <BaseTiptap style={{ width: 800, height: 320 }} />
       </Card>
 
-      <Card title="自定义的工具栏" className="fa-mb12">
-        <ol>
-          <li>在toolbar中新增一个自定义的按钮key，如：faDateBtn</li>
-          <li>在setup方法中editor.ui.registry.addButton('faDateBtn', {})来新增自定义按钮</li>
-        </ol>
-        <BaseTinyMCE
-          style={{ width: 800, height: 300 }}
-          editorInit={{
-            toolbar: 'faDateBtn',
-            setup: (editor:any) => {
-              /* 插入当前日期 */
-              editor.ui.registry.addButton('faDateBtn', {
-                text: '日期',
-                tooltip: '插入当前日期',
-                onAction: () => {
-                  editor.insertContent(`<span>${FaUtils.getCurDate()}</span>`);
-                }
-              });
-            },
-          }}
-        />
+      <Card title="精简模式（适用于表单与弹窗）" className="fa-mb12">
+        <BaseTiptap mode="simple" style={{ width: 800, height: 260 }} />
       </Card>
 
-      <Card title="在From表单中使用" className="fa-mb12">
+      <Card title="在 Form 表单中使用" className="fa-mb12">
         <Form form={form} onFinish={handleFinish}>
           <Form.Item name="title" label="文章标题">
             <Input placeholder="请输入文章标题" />
           </Form.Item>
           <Form.Item name="content" label="文章内容">
-            <BaseTinyMCE style={{ width: 800, height: 300 }} />
+            <BaseTiptap mode="simple" style={{ width: 800, height: 280 }} />
           </Form.Item>
           <Button onClick={() => form.submit()} type="primary">
             提交
