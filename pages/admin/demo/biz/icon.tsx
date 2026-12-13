@@ -60,25 +60,6 @@ export default function IconIndex() {
           </div>
         </Flex>
       </Card>
-
-      <Card title="UnoCSS图标" className="fa-mb12">
-        <ol>
-          <li>logo图标参考网站：<a href="https://icon-sets.iconify.design/logos/" target="_blank" rel="noopener">@iconify-json/logos</a></li>
-          <li>icon使用插件：<a href="https://unocss.dev/presets/icons" target="_blank" rel="noopener"><code>@unocss/preset-icons</code></a></li>
-        </ol>
-        <Space>
-          <div className="logo"/>
-          <div className="i-logos-twitter w-6em h-6em transform transition-300 hover:rotate-x-50 hover:rotate-y-50 hover:rotate-z-30"/>
-          <div className="i-logos-vitejs w-6em h-6em"/>
-          <h1 className="mt-2em animate-bounce-alt animate-duration-2s">Hello Vite + React!</h1>
-          <button
-            className="bg-blue-400 hover:bg-blue-500 text-sm text-white font-mono font-light py-2 px-4 rounded border-2 border-blue-200 dark:bg-blue-500 dark:hover:bg-blue-600"
-            type="button"
-          >
-            hello UnoCSS
-          </button>
-        </Space>
-      </Card>
     </div>
   );
 }
