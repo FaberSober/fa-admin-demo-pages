@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import * as echarts from "echarts";
+import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
 
 /**
  * @author xu.pengfei

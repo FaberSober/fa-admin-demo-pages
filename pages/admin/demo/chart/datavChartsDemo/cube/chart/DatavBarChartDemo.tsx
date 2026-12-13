@@ -1,7 +1,7 @@
 import React, { Children, type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import * as echarts from 'echarts';
-import type { ECharts, BarSeriesOption, EChartsOption } from 'echarts';
+import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
+import type { ECharts, BarSeriesOption, EChartsOption } from '@features/fa-admin-pages/components/echarts/runtime';
 import { type Fa, ThemeLayoutContext, FaUtils } from '@fa/ui';
 import { useSize } from 'ahooks';
 import { start } from 'node:repl';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, theme } from 'antd';
-import * as echarts from 'echarts';
+import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
 
 const mapName = 'fa-china-provinces';
 

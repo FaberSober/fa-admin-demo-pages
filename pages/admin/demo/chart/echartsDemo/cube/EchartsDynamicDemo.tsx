@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import type {EChartsOption} from "echarts";
+import type {EChartsOption} from '@features/fa-admin-pages/components/echarts/runtime';
 import {cloneDeep} from "lodash";
 import {useInterval} from "ahooks";
 import {EchartsBase} from "@features/fa-admin-pages/components";
