@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Card, Space } from 'antd';
+import { useState } from 'react';
+import { Card, Flex, Space, Typography } from 'antd';
+import { FaIconDisplay, FaIconPicker, type FaIconValue } from '@features/fa-admin-pages/components/icons';
 import { IconSelect } from "@/components";
 import Icon from '@features/fa-admin-pages/components/icons/FaIconPro';
 
@@ -9,6 +10,7 @@ import Icon from '@features/fa-admin-pages/components/icons/FaIconPro';
  */
 export default function IconIndex() {
   const [value, setValue] = useState<string>();
+  const [icon, setIcon] = useState<FaIconValue | null>({ type: 'builtin', value: 'mdi:rocket-launch', color: '#4096FF' });
 
   return (
     <div className="fa-full-content-p12" style={{ fontSize: '30px' }}>
@@ -38,10 +40,30 @@ export default function IconIndex() {
         </p>
       </Card>
 
+      <Card title="通用图标选择器 · FaIconPicker" className="fa-mb12">
+        <Flex vertical gap={12}>
+          <Flex wrap align="center" gap={16}>
+            <div style={{ width: 300, maxWidth: '100%' }}>
+              <FaIconPicker value={icon} onChange={setIcon} />
+            </div>
+            {icon && [16, 24, 32].map(size => <FaIconDisplay key={size} value={icon} size={size} />)}
+          </Flex>
+          <Typography.Text type="secondary">支持内置图标、自定义 SVG 和图片。确认选择图片后会上传文件。</Typography.Text>
+          <div style={{ maxHeight: 100, overflow: 'auto', overflowWrap: 'anywhere' }}>
+            字段值 <code>{JSON.stringify(icon)}</code>
+          </div>
+          <div>
+            <code>{'<FaIconPicker value={icon} onChange={setIcon} />'}</code>
+            <br />
+            <code>{'<FaIconDisplay value={icon} size={24} />'}</code>
+          </div>
+        </Flex>
+      </Card>
+
       <Card title="UnoCSS图标" className="fa-mb12">
         <ol>
-          <li>logo图标参考网站：<a href="https://icon-sets.iconify.design/logos/" target="_blank">@iconify-json/logos</a></li>
-          <li>icon使用插件：<a href="https://unocss.dev/presets/icons" target="_blank"><code>@unocss/preset-icons</code></a></li>
+          <li>logo图标参考网站：<a href="https://icon-sets.iconify.design/logos/" target="_blank" rel="noopener">@iconify-json/logos</a></li>
+          <li>icon使用插件：<a href="https://unocss.dev/presets/icons" target="_blank" rel="noopener"><code>@unocss/preset-icons</code></a></li>
         </ol>
         <Space>
           <div className="logo"/>
