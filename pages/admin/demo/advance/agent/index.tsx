@@ -1,6 +1,5 @@
-import React from 'react';
+import { FaUtils } from '@fa/ui';
 import {Card} from "antd";
-import {isMobile} from "react-device-detect";
 
 
 /**
@@ -11,7 +10,7 @@ export default function DemoAdvanceAgent() {
   return (
     <div className="fa-content fa-p12 fa-flex-column">
       <Card title="判断浏览器类型" className="fa-mb12">
-        {isMobile ? '手机' : 'Web'}
+        {FaUtils.isMobile() ? '移动端' : '桌面端'}
       </Card>
     </div>
   )
