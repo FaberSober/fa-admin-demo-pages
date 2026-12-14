@@ -1,3 +1,4 @@
+import demoCard from '../demoCard.module.css';
 import { DeleteOutlined, FullscreenOutlined, PlusOutlined } from '@ant-design/icons';
 import { DragModal, FaFullContentModal } from '@fa/ui';
 import { Button, Card, DatePicker, Form, Input, InputNumber, Modal, message, Select, Space, Switch, Tag } from 'antd';
@@ -39,7 +40,7 @@ function FullContentFormModal({ displayMode = 'content' }: { displayMode?: 'cont
       onCancel={handleClose}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
-        <Card title="基础信息" className="fa-mb12">
+        <Card size="small" title="基础信息" className="fa-mb12">
           <div className="fa-grid3 fa-gap12">
             <Form.Item name="name" label="项目名称" rules={[{ required: true, message: '请输入项目名称' }]}>
               <Input placeholder="请输入项目名称" />
@@ -79,7 +80,7 @@ function FullContentFormModal({ displayMode = 'content' }: { displayMode?: 'cont
           </div>
         </Card>
 
-        <Card title="执行步骤" className="fa-mb12">
+        <Card size="small" title="执行步骤" className="fa-mb12">
           <Form.List name="steps" initialValue={[{}]}>
             {(fields, { add, remove }) => (
               <>
@@ -116,7 +117,7 @@ function FullContentFormModal({ displayMode = 'content' }: { displayMode?: 'cont
           </Form.List>
         </Card>
 
-        <Card title="补充说明">
+        <Card size="small" title="补充说明">
           <Form.Item name="remark" label="项目说明">
             <Input.TextArea rows={5} placeholder="请输入项目背景、交付标准或其他说明" />
           </Form.Item>
@@ -146,12 +147,12 @@ function NestedFullContentModals() {
       </Button>
 
       <FaFullContentModal title="第 1 层大面积弹框" open={level1} onOpenChange={setLevel1} zIndex={999}>
-        <Card title="测试点：叠加下一层" className="fa-mb12">
-          <Space className="fa-mb12">
+        <Card size="small" title="测试点：叠加下一层" className="fa-mb12">
+          <Space>
             <Tag color="blue">第 1 层</Tag>
             <Tag>zIndex 999</Tag>
           </Space>
-          <p className="fa-mb12">本层覆盖 .fa-main 主体区域，点击下方按钮在内部继续叠加第 2 层大面积弹框。</p>
+          <p className={demoCard.paragraph}>本层覆盖 .fa-main 主体区域，点击下方按钮在内部继续叠加第 2 层大面积弹框。</p>
           <Button type="primary" onClick={() => setLevel2(true)}>
             打开第 2 层弹框
           </Button>
@@ -159,12 +160,12 @@ function NestedFullContentModals() {
       </FaFullContentModal>
 
       <FaFullContentModal title="第 2 层大面积弹框" open={level2} onOpenChange={setLevel2} zIndex={1000}>
-        <Card title="测试点：层级遮挡" className="fa-mb12">
-          <Space className="fa-mb12">
+        <Card size="small" title="测试点：层级遮挡" className="fa-mb12">
+          <Space>
             <Tag color="blue">第 2 层</Tag>
             <Tag>zIndex 1000</Tag>
           </Space>
-          <p className="fa-mb12">本层以更高 zIndex 叠加在第 1 层之上；点击左上角返回或取消关闭本层后，第 1 层保持打开。</p>
+          <p className={demoCard.paragraph}>本层以更高 zIndex 叠加在第 1 层之上；点击左上角返回或取消关闭本层后，第 1 层保持打开。</p>
           <Button type="primary" onClick={() => setLevel3(true)}>
             打开第 3 层弹框
           </Button>
@@ -172,12 +173,12 @@ function NestedFullContentModals() {
       </FaFullContentModal>
 
       <FaFullContentModal title="第 3 层大面积弹框" open={level3} onOpenChange={setLevel3} zIndex={1001}>
-        <Card title="测试点：逐层关闭" className="fa-mb12">
-          <Space className="fa-mb12">
+        <Card size="small" title="测试点：逐层关闭" className="fa-mb12">
+          <Space>
             <Tag color="blue">第 3 层</Tag>
             <Tag>zIndex 1001</Tag>
           </Space>
-          <p>最内层弹框。逐层关闭可验证每层弹框状态独立、互不干扰。</p>
+          <p className={demoCard.paragraph}>最内层弹框。逐层关闭可验证每层弹框状态独立、互不干扰。</p>
         </Card>
       </FaFullContentModal>
     </>
@@ -190,7 +191,7 @@ export default function ModalDemo() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="antd Modal" className="fa-mb12">
+      <Card size="small" title="antd Modal" className="fa-mb12">
         <Button type="primary" onClick={() => setModalOpen(true)}>
           打开 Modal
         </Button>
@@ -199,11 +200,11 @@ export default function ModalDemo() {
         </Modal>
       </Card>
 
-      <Card title="antd message" className="fa-mb12">
+      <Card size="small" title="antd message" className="fa-mb12">
         <Button onClick={() => message.success('操作成功')}>显示成功提示</Button>
       </Card>
 
-      <Card title="DragModal" className="fa-mb12">
+      <Card size="small" title="DragModal" className="fa-mb12">
         <Button type="primary" onClick={() => setDragModalOpen(true)}>
           打开 DragModal
         </Button>
@@ -212,18 +213,18 @@ export default function ModalDemo() {
         </DragModal>
       </Card>
 
-      <Card title="覆盖 .fa-main 的大面积弹框" className="fa-mb12">
-        <p>通过 React Portal 将弹框挂载到 MenuLayout 的 .fa-main 主体区域，适合承载复杂表单。</p>
+      <Card size="small" title="覆盖 .fa-main 的大面积弹框" className="fa-mb12">
+        <p className={demoCard.paragraph}>通过 React Portal 将弹框挂载到 MenuLayout 的 .fa-main 主体区域，适合承载复杂表单。</p>
         <FullContentFormModal />
       </Card>
 
-      <Card title="全屏弹窗" className="fa-mb12">
-        <p>覆盖整个浏览器视口，包含菜单和顶栏区域；顶部操作栏固定，表单内容独立滚动。</p>
+      <Card size="small" title="全屏弹窗" className="fa-mb12">
+        <p className={demoCard.paragraph}>覆盖整个浏览器视口，包含菜单和顶栏区域；顶部操作栏固定，表单内容独立滚动。</p>
         <FullContentFormModal displayMode="fullscreen" />
       </Card>
 
-      <Card title="嵌套多个大面积弹框（功能测试）" className="fa-mb12">
-        <p>测试多层大面积弹框嵌套：每层覆盖 .fa-main，zIndex 递增；关闭内层后外层保持打开。</p>
+      <Card size="small" title="嵌套多个大面积弹框（功能测试）" className="fa-mb12">
+        <p className={demoCard.paragraph}>测试多层大面积弹框嵌套：每层覆盖 .fa-main，zIndex 递增；关闭内层后外层保持打开。</p>
         <NestedFullContentModals />
       </Card>
     </div>

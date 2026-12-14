@@ -1,0 +1,68 @@
+.page {
+  overflow: auto;
+}
+
+.devices {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.devices > :global(.ant-card-body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.filters :global(.ant-form-item),
+.message :global(.ant-form-item) {
+  margin-bottom: 0;
+}
+
+.filters > :global(.ant-row) {
+  row-gap: 8px;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.filters :global(.ant-form-item-label),
+.message :global(.ant-form-item-label) {
+  padding-bottom: 4px;
+}
+
+.json {
+  font-family: ui-monospace, monospace;
+}
+
+.selection,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fa-border-color);
+}
+
+.selection {
+  margin-top: auto;
+}
+
+.selection > span:first-child {
+  flex: none;
+  font-weight: 500;
+}
+
+.actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.actions > button {
+  margin-inline-start: auto;
+}

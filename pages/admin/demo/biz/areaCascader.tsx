@@ -19,7 +19,7 @@ export default function areaCascader() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="只获取最后选中的地区ID" className="fa-mb12">
+      <Card size="small" title="只获取最后选中的地区ID" className="fa-mb12">
         <div>选中值：{value1}</div>
         <div>选中值(完整属性)：{value1Area && JSON.stringify(value1Area)}</div>
         <AreaCascader
@@ -32,17 +32,17 @@ export default function areaCascader() {
         />
       </Card>
 
-      <Card title="获取完整的地区ID数组" className="fa-mb12">
+      <Card size="small" title="获取完整的地区ID数组" className="fa-mb12">
         <div>选中值：{JSON.stringify(value2)}</div>
         <AreaCascader style={{ minWidth: 200, width: 'auto' }} value={value2} onChange={(v) => setValue2(v)} leafPath />
       </Card>
 
-      <Card title="只选择省市区前三级" className="fa-mb12">
+      <Card size="small" title="只选择省市区前三级" className="fa-mb12">
         <div>选中值：{value3}</div>
         <AreaCascader style={{ minWidth: 200, width: 'auto' }} value={value3} onChange={(v) => setValue3(v)} leafLevel={2} />
       </Card>
 
-      <Card title="只选择省市前两级" className="fa-mb12">
+      <Card size="small" title="只选择省市前两级" className="fa-mb12">
         <div>选中值：{value4}</div>
         <AreaCascader style={{ minWidth: 200, width: 'auto' }} value={value4} onChange={(v) => setValue4(v)} leafLevel={1} />
       </Card>

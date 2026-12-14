@@ -1,9 +1,8 @@
-import React, { Children, type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
-import type { ECharts, BarSeriesOption, EChartsOption } from '@features/fa-admin-pages/components/echarts/runtime';
-import { type Fa, ThemeLayoutContext, FaUtils } from '@fa/ui';
+import type { ECharts } from '@features/fa-admin-pages/components/echarts/runtime';
+import { ThemeLayoutContext, FaUtils } from '@fa/ui';
 import { useSize } from 'ahooks';
-import { start } from 'node:repl';
 
 /*type dataSeries = {
   name: string;
@@ -36,17 +35,15 @@ interface CustomGraphicGroup {
 
 // Bar颜色
 const DEFAULT_COLORS = [
-  '#0091EA',
-  '#1ee9ffff',
-  '#70ce41ff',
+  '#448AFF',
+  '#20B8AC',
+  '#9976EF',
   '#E6A23C',
   '#F56C6C',
 ];
 
 export default function DatavBarChartDemo() {
   // 预想参数
-  const title = '省份统计场站数量';
-  const subTitle = '';
   const dataX = ['江苏省', '浙江省', '福建省', '广东省', '广西省'];
   const dataY = [
     {
@@ -88,7 +85,7 @@ export default function DatavBarChartDemo() {
     if (chartRef.current) chartRef.current.dispose();
 
     // 基于准备好的dom，初始化echarts实例
-    let theme = themeDark ? 'dark' : 'light';
+    const theme = themeDark ? 'dark' : 'light';
     /*if (dark) {
       theme = 'dark';
     }*/
@@ -102,17 +99,11 @@ export default function DatavBarChartDemo() {
 
     chartRef.current.setOption({
       backgroundColor: 'transparent',
-      title: {
-        text: title,
-        subtext: subTitle,
-        left: 'center',
-        top: 0,
-      },
       grid: {
         left: '3%',
         right: '4%',
         bottom: '3%',
-        top: '15%',
+        top: 44,
         containLabel: true,
       },
       tooltip: {
@@ -122,8 +113,11 @@ export default function DatavBarChartDemo() {
         },
       },
       legend: {
-        right: 30,
-        top: 24,
+        right: 0,
+        top: 0,
+        itemGap: 16,
+        itemWidth: 14,
+        itemHeight: 8,
         data: dataY.map((dy) => ({
           name: dy.name, // 隐藏数据总和标签
         }))
@@ -149,8 +143,7 @@ export default function DatavBarChartDemo() {
   useEffect(() => {
     if (!ready) return;
 
-    // @ts-ignore
-    chartRef.current.setOption({
+    chartRef.current?.setOption({
       xAxis: {
         data: dataX,
       },
@@ -388,11 +381,11 @@ export default function DatavBarChartDemo() {
       const c1 = [shape.x - shift2, yShifted - shift1];
       const c2 = [xAxisPoint[0] - shift2, xAxisPoint[1] - shift1];
       const c3 = [xAxisPoint[0], xAxisPoint[1]];
-      ctx.moveTo(c0[0], c0[1])
-        .lineTo(c1[0], c1[1])
-        .lineTo(c2[0], c2[1])
-        .lineTo(c3[0], c3[1])
-        .closePath();
+      ctx.moveTo(c0[0], c0[1]);
+      ctx.lineTo(c1[0], c1[1]);
+      ctx.lineTo(c2[0], c2[1]);
+      ctx.lineTo(c3[0], c3[1]);
+      ctx.closePath();
     }
   });
 
@@ -411,11 +404,11 @@ export default function DatavBarChartDemo() {
       const c2 = [xAxisPoint[0], xAxisPoint[1]];
       const c3 = [xAxisPoint[0] + shift2, xAxisPoint[1] - shift1];
       const c4 = [shape.x + shift2, yShifted - shift1];
-      ctx.moveTo(c1[0], c1[1])
-        .lineTo(c2[0], c2[1])
-        .lineTo(c3[0], c3[1])
-        .lineTo(c4[0], c4[1])
-        .closePath();
+      ctx.moveTo(c1[0], c1[1]);
+      ctx.lineTo(c2[0], c2[1]);
+      ctx.lineTo(c3[0], c3[1]);
+      ctx.lineTo(c4[0], c4[1]);
+      ctx.closePath();
     }
   });
 
@@ -432,11 +425,11 @@ export default function DatavBarChartDemo() {
       const c2 = [shape.x + shift2, yShifted - shift1];
       const c3 = [shape.x, yShifted - shiftTop];
       const c4 = [shape.x - shift2, yShifted - shift1];
-      ctx.moveTo(c1[0], c1[1])
-        .lineTo(c2[0], c2[1])
-        .lineTo(c3[0], c3[1])
-        .lineTo(c4[0], c4[1])
-        .closePath();
+      ctx.moveTo(c1[0], c1[1]);
+      ctx.lineTo(c2[0], c2[1]);
+      ctx.lineTo(c3[0], c3[1]);
+      ctx.lineTo(c4[0], c4[1]);
+      ctx.closePath();
     }
   });
 

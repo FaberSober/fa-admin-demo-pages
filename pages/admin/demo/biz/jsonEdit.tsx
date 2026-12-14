@@ -29,10 +29,10 @@ export default function JsonEditDemo() {
       </Typography.Text>
 
       <div className="fa-grid2 fa-gap12">
-        <Card title="FaJsonEdit - JSON 编辑" className="fa-full">
+        <Card size="small" title="FaJsonEdit - JSON 编辑" className="fa-full">
           <FaJsonEdit value={jsonText} onChange={setJsonText} maxHeight={520} />
         </Card>
-        <Card title="FaJsonView - JSON 展示" className="fa-full">
+        <Card size="small" title="FaJsonView - JSON 展示" className="fa-full">
           <FaJsonView data={jsonText} defaultExpandDepth={2} maxHeight={520} />
         </Card>
       </div>

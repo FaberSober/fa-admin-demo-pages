@@ -1,3 +1,4 @@
+import demoCard from '../../demoCard.module.css';
 import React, { useState } from 'react';
 import { Card, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -23,8 +24,8 @@ export default function tree() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="远程数据Tree-带一个根节点" className="fa-mb12">
-        <p>说明：1. 从接口获取数据；2. 远程数据返回Tree型数据；3. 禁止拖动；</p>
+      <Card size="small" title="远程数据Tree-带一个根节点" className="fa-mb12">
+        <p className={demoCard.paragraph}>说明：1. 从接口获取数据；2. 远程数据返回Tree型数据；3. 禁止拖动；</p>
 
         <BaseTree
           showRoot
@@ -37,11 +38,11 @@ export default function tree() {
           draggable={false}
         />
 
-        <p>选中节点：{JSON.stringify(sel)}</p>
+        <p className={demoCard.paragraph}>选中节点：{JSON.stringify(sel)}</p>
       </Card>
 
-      <Card title="远程数据Tree-可编辑" className="fa-mb12">
-        <p>说明：1. 从接口获取数据；2. 远程数据返回Tree型数据；3. 支持拖动排序；</p>
+      <Card size="small" title="远程数据Tree-可编辑" className="fa-mb12">
+        <p className={demoCard.paragraph}>说明：1. 从接口获取数据；2. 远程数据返回Tree型数据；3. 支持拖动排序；</p>
 
         <BaseTree
           // showRoot

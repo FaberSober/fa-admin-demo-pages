@@ -1,4 +1,3 @@
-import React from 'react';
 import { EchartsBase } from "@features/fa-admin-pages/components";
 
 /**
@@ -9,41 +8,37 @@ export default function EchartsRadarChatDemo() {
   return (
     <EchartsBase
       option={{
-        title: {
-          text: '雷达图'
-        },
         legend: {
-          data: ['Allocated Budget', 'Actual Spending']
+          data: ['预算', '支出']
         },
         radar: {
-          // shape: 'circle',
+          radius: '62%', center: ['50%', '55%'],
           indicator: [
-            { name: 'Sales', max: 6500 },
-            { name: 'Administration', max: 16000 },
-            { name: 'Information Technology', max: 30000 },
-            { name: 'Customer Support', max: 38000 },
-            { name: 'Development', max: 52000 },
-            { name: 'Marketing', max: 25000 }
+            { name: '销售', max: 6500 },
+            { name: '行政', max: 16000 },
+            { name: '技术', max: 30000 },
+            { name: '客服', max: 38000 },
+            { name: '研发', max: 52000 },
+            { name: '营销', max: 25000 }
           ]
         },
         series: [
           {
-            name: 'Budget vs spending',
+            name: '预算与支出',
             type: 'radar',
             data: [
               {
                 value: [4200, 3000, 20000, 35000, 50000, 18000],
-                name: 'Allocated Budget'
+                name: '预算'
               },
               {
                 value: [5000, 14000, 28000, 26000, 42000, 21000],
-                name: 'Actual Spending'
+                name: '支出'
               }
             ]
           }
         ]
       }}
-      style={{width: 500, height: 300}}
     />
   )
 }

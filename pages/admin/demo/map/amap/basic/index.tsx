@@ -65,11 +65,11 @@ function BasicMap() {
 
   return (
     <div className="fa-full-content fa-bg-white fa-p12 fa-scroll-auto-y">
-      <Card title="基础地图展示" className="fa-mb12">
+      <Card size="small" title="基础地图展示" className="fa-mb12">
         <Map style={{height: 200, width: 600}}/>
       </Card>
 
-      <Card title="地图坐标拾取" className="fa-mb12">
+      <Card size="small" title="地图坐标拾取" className="fa-mb12">
         <Map
           style={{height: 200, width: 600}}
           onClick={(event) => {
@@ -84,11 +84,11 @@ function BasicMap() {
         </div>
       </Card>
 
-      <Card title="AutoComplete 输入提示" className="fa-mb12">
+      <Card size="small" title="AutoComplete 输入提示" className="fa-mb12">
         <AMapAutoComplete/>
       </Card>
 
-      <Card title="AMap.Geocoder - 正向地理编码方法" className="fa-mb12">
+      <Card size="small" title="AMap.Geocoder - 正向地理编码方法" className="fa-mb12">
         <div>
           API网址：https://lbs.amap.com/api/javascript-api/guide/services/geocoder
         </div>
@@ -99,7 +99,7 @@ function BasicMap() {
         </div>
       </Card>
 
-      <Card title="AMap.Geocoder - 逆向地理编码方法" className="fa-mb12">
+      <Card size="small" title="AMap.Geocoder - 逆向地理编码方法" className="fa-mb12">
         <div>
           API网址：https://lbs.amap.com/api/javascript-api/guide/services/geocoder
         </div>
@@ -110,7 +110,7 @@ function BasicMap() {
         </div>
       </Card>
 
-      <Card title="AMap.Geocoder - 逆向地理编码方法" className="fa-mb12">
+      <Card size="small" title="AMap.Geocoder - 逆向地理编码方法" className="fa-mb12">
         <AMapSearchSelect
           style={{height: 200, width: 600}}
           onSelect={(v) => {
@@ -119,7 +119,7 @@ function BasicMap() {
         />
       </Card>
 
-      <Card title="地图类型切换" className="fa-mb12">
+      <Card size="small" title="地图类型切换" className="fa-mb12">
         <Map style={{height: 200, width: 600}} control="RT" />
       </Card>
 

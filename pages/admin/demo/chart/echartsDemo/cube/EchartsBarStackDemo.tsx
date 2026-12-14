@@ -1,4 +1,3 @@
-import React from 'react';
 import { EchartsBase } from "@features/fa-admin-pages/components";
 
 /**
@@ -10,12 +9,6 @@ export default function EchartsBarStackDemo() {
     <EchartsBase
       option={{
         color: ['#1790FF', '#4ECB75'],
-        title: {
-          show: false,
-        },
-        textStyle: {
-          color: '#fff'
-        },
         grid: {
           left: '3%',
           right: '4%',
@@ -29,9 +22,6 @@ export default function EchartsBarStackDemo() {
         legend: {
           left: 'center',
           bottom: '0',
-          textStyle: {
-            color: '#FFF',
-          },
         },
         xAxis: {
           data: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
@@ -54,7 +44,6 @@ export default function EchartsBarStackDemo() {
           },
         ]
       }}
-      style={{width: 500, height: 300}}
     />
   )
 }

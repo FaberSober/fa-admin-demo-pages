@@ -14,20 +14,20 @@ export default function DemoAdvanceSocket() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="socket连接基础示例" className="fa-mb12">
+      <Card size="small" title="socket连接基础示例" className="fa-mb12">
         <WebSocketBase token="111" />
       </Card>
 
-      <Card title="socket连接简单示例" className="fa-mb12">
+      <Card size="small" title="socket连接简单示例" className="fa-mb12">
         <WebSocketSimple />
       </Card>
 
 
-      <Card title="socket后端更新进度" className="fa-mb12">
+      <Card size="small" title="socket后端更新进度" className="fa-mb12">
         <WebSocketTask />
       </Card>
 
-      <Card title="socket后端更新进度-封装代码" className="fa-mb12">
+      <Card size="small" title="socket后端更新进度-封装代码" className="fa-mb12">
         <WebSocketTaskCube />
       </Card>
     </div>

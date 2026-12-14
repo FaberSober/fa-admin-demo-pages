@@ -1,0 +1,95 @@
+.page {
+  container-type: inline-size;
+  overflow: auto;
+}
+
+.notice {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.tests {
+  container-type: inline-size;
+}
+
+.tests > :global(.ant-card-body) {
+  padding-top: 0;
+}
+
+.form :global(.ant-form-item) {
+  margin-bottom: 10px;
+}
+
+.form :global(.ant-form-item-label) {
+  padding-bottom: 4px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr 1fr 1fr;
+  gap: 0 8px;
+}
+
+.fields > * {
+  min-width: 0;
+}
+
+.fields :global(.ant-input-number) {
+  width: 100%;
+}
+
+.json,
+.workspace pre {
+  font-family: ui-monospace, monospace;
+}
+
+.workspace pre {
+  margin: 4px 0 8px;
+  padding: 8px;
+  max-height: 280px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--fa-bg-list-controls);
+  border-radius: 6px;
+}
+
+.results {
+  padding: 10px 12px;
+  border: 1px solid var(--fa-border-color);
+  border-radius: 8px;
+  background: var(--fa-bg-list-controls);
+}
+
+@container (max-width: 980px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 800px) {
+  .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fields > :nth-child(2) {
+    grid-column: span 2;
+  }
+}
+
+@container (max-width: 440px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fields > :nth-child(2) {
+    grid-column: auto;
+  }
+}

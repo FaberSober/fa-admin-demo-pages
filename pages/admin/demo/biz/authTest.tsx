@@ -24,7 +24,7 @@ export default function AuthTest() {
   const loading2 = useApiLoading([authTestApi.getUrl('test2')]);
   return (
     <div className="fa-full-content-p12">
-      <Card title="按钮权限控制-后台控制" className="fa-mb12">
+      <Card size="small" title="按钮权限控制-后台控制" className="fa-mb12">
         <div>在后台接口中进行权限按钮限制</div>
         <Space>
           <Button onClick={test1} loading={loading1}>
@@ -36,7 +36,7 @@ export default function AuthTest() {
         </Space>
       </Card>
 
-      <Card title="按钮权限控制-前台控制" className="fa-mb12">
+      <Card size="small" title="按钮权限控制-前台控制" className="fa-mb12">
         <div>在前台中进行权限按钮限制，没有权限的按钮不展示</div>
         <Space>
           <ShiroPermissionContainer permission="/admin/demo/biz/authTest@button1">

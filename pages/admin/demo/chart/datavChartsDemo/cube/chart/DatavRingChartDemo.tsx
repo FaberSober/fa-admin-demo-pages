@@ -5,15 +5,15 @@ type Props = { data?: { name: string; value: number }[] };
 
 export default function DatavRingChartDemo({ data = [] }: Props) {
   const option: EChartsOption = {
-    title: { text: '当日运单数情况', left: 16, top: 12 },
-    legend: { orient: 'vertical', right: 30, top: 'middle' },
+    legend: { type: 'scroll', bottom: 0, icon: 'circle', itemWidth: 9, itemHeight: 9, itemGap: 16 },
     tooltip: { trigger: 'item', formatter: '{b}：{c} 个（{d}%）' },
     series: [
       {
         type: 'pie',
-        radius: ['56%', '78%'],
-        center: ['50%', '52%'],
+        radius: ['52%', '74%'],
+        center: ['50%', '45%'],
         padAngle: 2,
+        itemStyle: { borderRadius: 5 },
         percentPrecision: 1,
         stillShowZeroSum: false,
         labelLine: { show: false },

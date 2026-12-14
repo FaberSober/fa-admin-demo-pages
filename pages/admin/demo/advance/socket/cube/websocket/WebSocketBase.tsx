@@ -1,3 +1,4 @@
+import demoCard from '../../../../demoCard.module.css';
 import React, { useRef, useMemo } from 'react';
 import { useWebSocket } from 'ahooks';
 import { ReadyState } from "ahooks/es/useWebSocket";
@@ -47,9 +48,9 @@ export default function WebSocketBase({ token }: any) {
       <div style={{ marginTop: 8 }}>readyState: {readyState}</div>
 
       <div style={{ marginTop: 8, height: 200, overflowY: 'auto' }}>
-        <p>received message: </p>
+        <p className={demoCard.paragraph}>received message: </p>
         {messageHistory.current.map((message, index) => (
-          <p key={index} style={{ wordWrap: 'break-word' }}>
+          <p className={demoCard.paragraph} key={index} style={{ wordWrap: 'break-word' }}>
             {message?.data}
           </p>
         ))}

@@ -1,4 +1,3 @@
-import React from 'react';
 import { EchartsBase } from "@features/fa-admin-pages/components";
 
 /**
@@ -10,7 +9,7 @@ export default function EchartsRoseChatDemo() {
     <EchartsBase
       option={{
         legend: {
-          top: 'bottom'
+          type: 'scroll', bottom: 0
         },
         toolbox: {
           show: true,
@@ -23,9 +22,9 @@ export default function EchartsRoseChatDemo() {
         },
         series: [
           {
-            name: 'Nightingale Chart',
+            name: '玫瑰图',
             type: 'pie',
-            radius: [10, 120],
+            radius: [10, '72%'],
             center: ['50%', '50%'],
             roseType: 'area',
             itemStyle: {
@@ -44,7 +43,6 @@ export default function EchartsRoseChatDemo() {
           }
         ]
       }}
-      style={{width: 500, height: 300}}
     />
   )
 }

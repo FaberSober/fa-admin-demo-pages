@@ -1,4 +1,3 @@
-import React from 'react';
 import {EchartsBase} from "@features/fa-admin-pages/components";
 
 /**
@@ -28,7 +27,6 @@ export default function EchartsSimpleDemo() {
           trigger: 'axis',
         },
       }}
-      style={{width: 500, height: 300}}
     />
   )
 }

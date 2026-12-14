@@ -1,4 +1,5 @@
-import { TableActionButton } from '@fa/ui';
+import styles from './index.module.css';
+import { DragModal, TableActionButton } from '@fa/ui';
 import { ReloadOutlined, SearchOutlined, SendOutlined } from '@ant-design/icons';
 import type { Fa } from '@fa/ui';
 import type { PushTest } from '@/types';
@@ -10,10 +11,9 @@ import {
   Card,
   Col,
   Descriptions,
-  Divider,
+  Empty,
   Form,
   Input,
-  Modal,
   Row,
   Select,
   Space,
@@ -370,25 +370,20 @@ export default function UniPushTestConsole() {
   ];
 
   return (
-    <div className="fa-full-content-p12 fa-flex-column fa-gap12 fa-content">
-      <div className="fa-flex-row-center fa-p8">
-        <div className="fa-h3">UniPush 测试台</div>
-      </div>
-
+    <div className={`fa-full-content-p12 ${styles.page}`}>
       <Alert
         type="info"
         showIcon
-        title="仅向已登记的 UniPush 设备发送测试通知"
-        description="Provider 已受理只表示推送服务接受了请求，不代表设备已经收到通知。单次最多选择 5 台设备。"
+        className="fa-mb12"
+        title={`仅向已登记的 UniPush 设备发送测试通知，每次最多 ${MAX_DEVICES} 台。推送服务受理后，请查看设备回执确认是否送达。`}
       />
 
-      <Row gutter={[16, 16]} align="stretch">
-        <Col xs={24} xl={14}>
-          <Card
+      <Row gutter={[12, 12]} align="stretch">
+        <Col xs={24} xl={15}>
+          <Card size="small" className={styles.devices}
             title="目标设备"
             extra={
               <Space>
-                <Typography.Text type="secondary">{multiDevice ? '多设备' : '单设备'}</Typography.Text>
                 <Switch
                   aria-label="切换多设备测试模式"
                   checked={multiDevice}
@@ -406,6 +401,7 @@ export default function UniPushTestConsole() {
             }
           >
             <Form<PushTest.DeviceQuery>
+              className={styles.filters}
               form={filterForm}
               layout="vertical"
               initialValues={{ enabled: true }}
@@ -435,6 +431,7 @@ export default function UniPushTestConsole() {
                 <Col xs={24} sm={12} xl={8}>
                   <Form.Item name="enabled" label="设备状态">
                     <Select
+                      placeholder="全部状态"
                       allowClear
                       options={[
                         { label: '仅启用设备', value: true },
@@ -470,8 +467,9 @@ export default function UniPushTestConsole() {
               dataSource={devices}
               loading={deviceLoading}
               rowSelection={rowSelection}
-              scroll={{ x: 900 }}
+              scroll={{ x: 900, y: 260 }}
               pagination={{
+                size: 'small',
                 current: pagination.current,
                 pageSize: pagination.pageSize,
                 total: pagination.total,
@@ -482,34 +480,37 @@ export default function UniPushTestConsole() {
               onChange={(nextPagination) =>
                 void loadDevices(nextPagination.current ?? 1, nextPagination.pageSize ?? DEFAULT_PAGE_SIZE)
               }
-              locale={{ emptyText: '暂无符合条件的推送设备' }}
+              locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无符合条件的推送设备" /> }}
             />
 
-            <Divider plain>已选设备</Divider>
-            {selectedDevices.length ? (
-              <Space wrap>
-                {selectedDevices.map((device) => (
-                  <Tag
-                    key={device.id}
-                    closable
-                    onClose={(event) => {
-                      event.preventDefault();
-                      setSelectedDevices((current) => current.filter((item) => item.id !== device.id));
-                    }}
-                  >
-                    {device.name || device.username || device.userId} · {device.platform} · {device.environment}
-                  </Tag>
-                ))}
-              </Space>
-            ) : (
-              <Typography.Text type="secondary">请从设备列表中选择一个目标设备。</Typography.Text>
-            )}
+            <div className={styles.selection}>
+              <span>已选设备</span>
+              {selectedDevices.length ? (
+                <Space wrap>
+                  {selectedDevices.map((device) => (
+                    <Tag
+                      key={device.id}
+                      closable
+                      onClose={(event) => {
+                        event.preventDefault();
+                        setSelectedDevices((current) => current.filter((item) => item.id !== device.id));
+                      }}
+                    >
+                      {device.name || device.username || device.userId} · {device.platform} · {device.environment}
+                    </Tag>
+                  ))}
+                </Space>
+              ) : (
+                <Typography.Text type="secondary">请在上方列表中选择设备</Typography.Text>
+              )}
+            </div>
           </Card>
         </Col>
 
-        <Col xs={24} xl={10}>
-          <Card title="测试消息">
+        <Col xs={24} xl={9}>
+          <Card size="small" title="测试消息">
             <Form<PushTest.MessageForm>
+              className={styles.message}
               form={messageForm}
               layout="vertical"
               initialValues={{ forceNotification: false }}
@@ -527,7 +528,7 @@ export default function UniPushTestConsole() {
                 label="内容"
                 rules={[{ required: true, whitespace: true, message: '请输入推送内容' }, { max: 256, message: '内容不能超过 256 个字符' }]}
               >
-                <Input.TextArea rows={4} maxLength={256} showCount placeholder="填写设备端要显示的通知内容" />
+                <Input.TextArea rows={3} maxLength={256} showCount placeholder="填写设备端要显示的通知内容" />
               </Form.Item>
               <Form.Item
                 name="link"
@@ -543,15 +544,17 @@ export default function UniPushTestConsole() {
                     },
                   },
                 ]}
-                extra="支持 /features/fa-base-mobile/pages/main/index、/features/fa-base-mobile/pages/messages/index、/features/fa-demo-mobile/pages/diagnostics/push/index；留空时不跳转。"
+                tooltip="支持 /features/fa-base-mobile/pages/main/index、/features/fa-base-mobile/pages/messages/index、/features/fa-demo-mobile/pages/diagnostics/push/index；留空时不跳转。"
               >
                 <Input maxLength={1024} showCount placeholder="/features/fa-base-mobile/pages/messages/index" />
               </Form.Item>
               <Form.Item
                 name="forceNotification"
                 label="强制显示通知栏消息"
+                layout="horizontal"
+                colon={false}
                 valuePropName="checked"
-                extra="开启后，应用在线时也会自动创建通知栏消息；关闭时沿用 UniPush 默认行为。"
+                tooltip="开启后，应用在线时也会自动创建通知栏消息；关闭时沿用 UniPush 默认行为。"
               >
                 <Switch checkedChildren="开启" unCheckedChildren="关闭" />
               </Form.Item>
@@ -569,25 +572,30 @@ export default function UniPushTestConsole() {
                     },
                   },
                 ]}
-                extra="必须是 JSON 对象；type、testId、link、route 为系统保留字段。"
+                tooltip="必须是 JSON 对象；type、testId、link、route 为系统保留字段。"
               >
-                <Input.TextArea rows={5} placeholder={'{\n  "source": "admin-test"\n}'} />
+                <Input.TextArea rows={3} className={styles.json} placeholder={'{\n  "source": "admin-test"\n}'} />
               </Form.Item>
-              <Button
-                type="primary"
-                icon={<SendOutlined />}
-                disabled={selectedDevices.length === 0}
-                onClick={() => messageForm.submit()}
-              >
-                预览并发送
-              </Button>
+              <div className={styles.actions}>
+                <Typography.Text type="secondary">
+                  {selectedDevices.length ? `将向 ${selectedDevices.length} 台设备发送，需再次确认` : '选择设备后可预览消息'}
+                </Typography.Text>
+                <Button
+                  type="primary"
+                  icon={<SendOutlined />}
+                  disabled={selectedDevices.length === 0}
+                  onClick={() => messageForm.submit()}
+                >
+                  预览并发送
+                </Button>
+              </div>
             </Form>
           </Card>
         </Col>
 
         {testRun && (
           <Col span={24}>
-            <Card
+            <Card size="small"
               title="本次测试结果"
               extra={
                 <Button icon={<ReloadOutlined />} loading={statusLoading} onClick={() => void refreshTestStatus()}>
@@ -606,8 +614,7 @@ export default function UniPushTestConsole() {
                 className="fa-mb12"
                 type="warning"
                 showIcon
-                title="Provider 受理不等于设备送达"
-                description="客户端接收和点击后会上报回执；本次结果每 5 秒自动刷新，也可手动刷新。Provider 已受理仍不代表设备已收到。"
+                title="服务受理不代表设备已收到通知。接收与点击回执每 5 秒自动刷新，也可手动刷新。"
               />
               <Table<PushTest.DeviceResult>
                 rowKey="deviceId"
@@ -622,7 +629,7 @@ export default function UniPushTestConsole() {
         )}
 
         <Col span={24}>
-          <Card
+          <Card size="small"
             title="近 24 小时测试记录"
             extra={
               <Button icon={<ReloadOutlined />} loading={recentLoading} onClick={() => void loadRecentRuns()}>
@@ -644,7 +651,7 @@ export default function UniPushTestConsole() {
         </Col>
       </Row>
 
-      <Modal
+      <DragModal
         title="发送前确认"
         open={previewOpen}
         onCancel={() => setPreviewOpen(false)}
@@ -686,7 +693,7 @@ export default function UniPushTestConsole() {
             </Descriptions>
           </Space>
         )}
-      </Modal>
+      </DragModal>
     </div>
   );
 }

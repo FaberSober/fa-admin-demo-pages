@@ -1,5 +1,6 @@
-import React, { CSSProperties, useState } from 'react';
-import { Button, Card, Radio, Space, Switch } from 'antd';
+import demoCard from '../demoCard.module.css';
+import { type CSSProperties, useState } from 'react';
+import { Button, Card, Radio, Space, Switch, theme } from 'antd';
 import { AuthDelBtn, FaDragItem, FaSortGrid, FaSortList } from '@fa/ui';
 import { DragOutlined, PlusOutlined } from '@ant-design/icons';
 
@@ -24,21 +25,39 @@ export default function DemoDragPage() {
   const [disabled, setDisabled] = useState(false);
 
 
-  const containerStyle = type === 'horizontal' ? {
-    gap: 12,
-  } : {}
-  const itemStyle: CSSProperties = type === 'horizontal' ? {
-    padding: 8,
-    minWidth: 140,
-    textAlign: 'center',
-    border: '1px solid #ccc',
-  } : {
-    padding: 8,
-    borderBottom: '1px solid #ccc',
+  const { token } = theme.useToken();
+  const colors = [token.blue, token.green, token.orange, token.purple, token.cyan, token.magenta];
+  const containerStyle = { gap: type === 'horizontal' ? 8 : 4 };
+  const itemStyle: CSSProperties = {
+    padding: '6px 8px',
+    border: `1px solid ${token.colorBorderSecondary}`,
+    borderRadius: 6,
+    background: token.colorFillQuaternary,
+    minWidth: type === 'horizontal' ? 140 : undefined,
+  };
+  const gridStyle = { ...itemStyle, minWidth: 0, height: 100, width: 100 };
+  const dragArea: CSSProperties = {
+    position: 'relative',
+    boxSizing: 'border-box',
+    width: 'min(500px, 100%)',
+    height: 300,
+    padding: 12,
+    border: `1px dashed ${token.colorBorder}`,
+    borderRadius: 8,
+    background: token.colorFillQuaternary,
+  };
+
+  function renderLabel(item: { id: number; name: string }) {
+    return (
+      <div className="fa-flex-row-center" style={{ flex: 1, gap: 8, whiteSpace: 'nowrap' }}>
+        <span aria-hidden style={{ width: 4, height: 16, borderRadius: 2, background: colors[(item.id - 1) % colors.length] }} />
+        {item.name}
+      </div>
+    );
   }
 
   return (
-    <div>
+    <div className="fa-full-content-p12">
       <Card size='small' style={{ marginBottom: 12 }}>
         <Space>
           <div>拖动排序类型：</div>
@@ -54,13 +73,13 @@ export default function DemoDragPage() {
         </Space>
       </Card>
 
-      <Card title="拖动排序-整体拖动" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
+      <Card size="small" title="拖动排序-整体拖动" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
 
         <div style={{ width: 500 }}>
           <FaSortList
             list={array}
-            renderItem={(i) => <div>{i.name}</div>}
+            renderItem={renderLabel}
             onSortEnd={(l) => setArray(l)}
             itemStyle={itemStyle}
             containerStyle={containerStyle}
@@ -70,16 +89,16 @@ export default function DemoDragPage() {
           />
         </div>
 
-        <p>value: {JSON.stringify(array.map((i) => i.id))}</p>
+        <p className={demoCard.paragraph}>value: {JSON.stringify(array.map((i) => i.id))}</p>
       </Card>
 
-      <Card title="拖动排序-带有拖动把手" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
+      <Card size="small" title="拖动排序-带有拖动把手" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
 
         <div style={{ width: 500 }}>
           <FaSortList
             list={array2}
-            renderItem={(i) => <div style={{ flex: 1 }}>{i.name}</div>}
+            renderItem={renderLabel}
             onSortEnd={(l) => setArray2(l)}
             handle
             itemStyle={itemStyle}
@@ -90,19 +109,19 @@ export default function DemoDragPage() {
           />
         </div>
 
-        <p>value: {JSON.stringify(array2.map((i) => i.id))}</p>
+        <p className={demoCard.paragraph}>value: {JSON.stringify(array2.map((i) => i.id))}</p>
       </Card>
 
 
-      <Card title="拖动排序-带有拖动把手、删除按钮" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
+      <Card size="small" title="拖动排序-带有拖动把手、删除按钮" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
 
         <div style={{ width: 500 }}>
           <FaSortList
             list={arrayDel2}
             renderItem={(i) => (
               <div className="fa-flex-row-center" style={{ flex: 1 }}>
-                <div className="fa-flex-1">{i.name}</div>
+                {renderLabel(i)}
                 <AuthDelBtn handleDelete={() => {}} />
               </div>
             )}
@@ -116,32 +135,32 @@ export default function DemoDragPage() {
           />
         </div>
 
-        <p>value: {JSON.stringify(arrayDel2.map((i) => i.id))}</p>
+        <p className={demoCard.paragraph}>value: {JSON.stringify(arrayDel2.map((i) => i.id))}</p>
       </Card>
 
-      <Card title="拖动排序-网格" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
+      <Card size="small" title="拖动排序-网格" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
 
         <div style={{ width: 500 }}>
           <FaSortGrid
             list={array3}
-            renderItem={(i) => <div>{i.name}</div>}
-            itemStyle={{ padding: 8, border: '1px solid #ccc', borderRadius: 4, height: 100, width: 100 }}
+            renderItem={renderLabel}
+            itemStyle={gridStyle}
             onSortEnd={(l) => setArray3(l)}
           />
         </div>
 
-        <p>value: {JSON.stringify(array3.map((i) => i.id))}</p>
+        <p className={demoCard.paragraph}>value: {JSON.stringify(array3.map((i) => i.id))}</p>
       </Card>
 
-      <Card title="拖动排序-网格-带有拖动把手" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
+      <Card size="small" title="拖动排序-网格-带有拖动把手" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 二次封装后使用更简单；</p>
 
         <div style={{ width: 500 }}>
           <FaSortGrid
             list={array4}
-            renderItem={(i) => <div>{i.name}</div>}
-            itemStyle={{ padding: 8, border: '1px solid #ccc', borderRadius: 4, height: 100, width: 100 }}
+            renderItem={renderLabel}
+            itemStyle={gridStyle}
             onSortEnd={(l) => setArray4(l)}
             handle
             handleStyle={{ position: 'absolute', top: 0, right: 0 }}
@@ -150,31 +169,31 @@ export default function DemoDragPage() {
           />
         </div>
 
-        <p>value: {JSON.stringify(array4.map((i) => i.id))}</p>
+        <p className={demoCard.paragraph}>value: {JSON.stringify(array4.map((i) => i.id))}</p>
       </Card>
 
-      <Card title="拖动元素" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 拖动后回到原位置；</p>
+      <Card size="small" title="拖动元素" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 拖动后回到原位置；</p>
 
-        <div style={{ width: 500, height: 300 }}>
+        <div style={dragArea}>
           <FaDragItem>
             <Button>Drag me</Button>
           </FaDragItem>
         </div>
       </Card>
 
-      <Card title="拖动元素-带有拖动把手" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 拖动后回到原位置；</p>
+      <Card size="small" title="拖动元素-带有拖动把手" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 拖动后回到原位置；</p>
 
-        <div style={{ width: 500, height: 300 }}>
+        <div style={dragArea}>
           <FaDragItem handle handleNode={<PlusOutlined />}>
             <Button>Drag me</Button>
           </FaDragItem>
         </div>
       </Card>
 
-      <Card title="拖动元素-固定位置" style={{ marginBottom: 12 }}>
-        <p>说明：1. 使用dnd-kit组件；2. 拖动后固定在新位置；</p>
+      <Card size="small" title="拖动元素-固定位置" style={{ marginBottom: 12 }}>
+        <p className={demoCard.paragraph}>说明：1. 使用dnd-kit组件；2. 拖动后固定在新位置；</p>
 
         <Switch
           checkedChildren="启用拖动"
@@ -183,7 +202,7 @@ export default function DemoDragPage() {
           onChange={(e) => setDisabled(!e)}
           className="fa-mb12"
         />
-        <div style={{ width: 500, height: 300, position: 'relative' }}>
+        <div style={dragArea}>
           <FaDragItem disabled={disabled} hold>
             <Button>Drag me</Button>
           </FaDragItem>

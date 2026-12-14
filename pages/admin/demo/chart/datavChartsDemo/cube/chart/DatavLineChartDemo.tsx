@@ -2,15 +2,14 @@ import { EchartsLine } from '@features/fa-admin-pages/components';
 
 // Line颜色
 const DEFAULT_COLORS = [
-  '#0091EA',
-  '#1ee9ffff',
-  '#70ce41ff',
+  '#448AFF',
+  '#20B8AC',
+  '#9976EF',
   '#E6A23C',
   '#F56C6C',
 ];
 
 export default function DatavLineChartDemo() {
-  const title = '场站年均发电小时数';
   const unit = '小时';
   const dataX = ['2020', '2021', '2022', '2023', '2024'];
   const dataY = [
@@ -46,7 +45,7 @@ export default function DatavLineChartDemo() {
 
     // 如果是 rgb/rgba 格式
     if (color.startsWith('rgb')) {
-      return color.replace(/rgba?\(([^)]+)\)/, (match, inner) => {
+      return color.replace(/rgba?\(([^)]+)\)/, (_match, inner: string) => {
         const parts = inner.split(',').map(s => s.trim());
         return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${opacity})`;
       });
@@ -57,7 +56,6 @@ export default function DatavLineChartDemo() {
 
   return (
     <EchartsLine
-      title={title}
       dataX={dataX}
       dataY={dataY}
       restOption={{
@@ -65,12 +63,15 @@ export default function DatavLineChartDemo() {
           left: '3%',
           right: '4%',
           bottom: '3%',
-          top: '15%',
+          top: 44,
           containLabel: true,
         },
         legend: {
-          right: 30,
-          top: 24,
+          right: 0,
+          top: 0,
+          itemGap: 16,
+          itemWidth: 14,
+          itemHeight: 8,
           data: dataY.map((dy) => ({
             name: dy.name,
           }))
@@ -108,7 +109,7 @@ export default function DatavLineChartDemo() {
               colorStops: [
                 {
                   offset: 0,
-                  color: changeOpcacity(getColor(idx), 0.3)
+                  color: changeOpcacity(getColor(idx), 0.2)
                 },
                 {
                   offset: 1,

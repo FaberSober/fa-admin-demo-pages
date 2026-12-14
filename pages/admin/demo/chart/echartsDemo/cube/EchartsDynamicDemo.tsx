@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import type {EChartsOption} from '@features/fa-admin-pages/components/echarts/runtime';
 import {cloneDeep} from "lodash";
 import {useInterval} from "ahooks";
@@ -10,15 +10,12 @@ import {EchartsBase} from "@features/fa-admin-pages/components";
  */
 export default function EchartsDynamicDemo() {
 
-  const [option, setOption] = useState<EChartsOption>({
-    title: {
-      text:'Hello Echarts-for-react.',
-    },
+  const [option, setOption] = useState({
     tooltip: {
       trigger: 'axis'
     },
     legend: {
-      data:['最新成交价', '预购队列']
+      left: 0, data:['最新成交价', '预购队列']
     },
     toolbox: {
       show: true,
@@ -49,7 +46,7 @@ export default function EchartsDynamicDemo() {
     },
     xAxis: [
       {
-        type: 'category',
+        type: 'category' as const,
         boundaryGap: true,
         data: (()=> {
           let now = new Date();
@@ -63,7 +60,7 @@ export default function EchartsDynamicDemo() {
         })()
       },
       {
-        type: 'category',
+        type: 'category' as const,
         boundaryGap: true,
         data: (()=> {
           const res = [];
@@ -74,7 +71,7 @@ export default function EchartsDynamicDemo() {
           return res;
         })()
       }
-    ],
+    ] satisfies [unknown, unknown],
     yAxis: [
       {
         type: 'value',
@@ -130,13 +127,11 @@ export default function EchartsDynamicDemo() {
         })()
       }
     ]
-  })
-  let count = 0;
+  } satisfies EChartsOption);
 
   function fetchNewData() {
     const axisData = (new Date()).toLocaleTimeString().replace(/^\D*/,'');
     const newOption = cloneDeep(option); // immutable
-    newOption.title.text = 'Hello Echarts-for-react.' + new Date().getSeconds();
     const data0 = newOption.series[0].data;
     const data1 = newOption.series[1].data;
     data0.shift();
@@ -147,7 +142,7 @@ export default function EchartsDynamicDemo() {
     newOption.xAxis[0].data.shift();
     newOption.xAxis[0].data.push(axisData);
     newOption.xAxis[1].data.shift();
-    newOption.xAxis[1].data.push(count++);
+    newOption.xAxis[1].data.push(newOption.xAxis[1].data.at(-1)! + 1);
 
     setOption(newOption);
   }
@@ -159,7 +154,6 @@ export default function EchartsDynamicDemo() {
   return (
     <EchartsBase
       option={option}
-      style={{width: 800, height: 300}}
     />
   )
 }

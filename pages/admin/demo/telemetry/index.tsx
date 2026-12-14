@@ -1,5 +1,6 @@
+import styles from './index.module.css';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Descriptions, Form, Input, InputNumber, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Descriptions, Empty, Flex, Form, Input, InputNumber, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import { telemetry, TelemetryErrorBoundary, type TelemetryEventType } from '@features/fa-admin-pages/telemetry';
 
@@ -28,7 +29,7 @@ function parseProperties(value: string): Record<string, unknown> {
 
 function CrashDemo({ crash, runId }: { crash: boolean; runId: string }) {
   if (crash) throw new Error(`TelemetryDemo React render failure [${runId}]`);
-  return <Alert type="success" title="局部演示组件运行正常" />;
+  return <Alert type="success" title="组件运行正常" />;
 }
 
 export default function TelemetryDemoPage() {
@@ -74,28 +75,27 @@ export default function TelemetryDemoPage() {
         : 'const error = new Error("TelemetryDemo repeated failure");\nfor (let i = 0; i < count; i++) telemetry.captureException(error, context);');
   }
 
-  const events = <Form form={form} layout="vertical" onFinish={sendEvent} disabled={!ready}
+  const events = <Form className={styles.form} form={form} layout="vertical" onFinish={sendEvent} disabled={!ready}
     initialValues={{ eventType: 'BUSINESS', eventCode: 'demo.telemetry.order', result: 'SUCCESS', duration: 100, properties: '{"source":"demo"}' }}>
-    <Space wrap align="start">
-      <Form.Item name="eventType" label="事件类型" rules={[{ required: true }]}><Select style={{ width: 170 }} options={['LOGIN', 'PAGE_VIEW', 'ACTION', 'BUSINESS'].map(value => ({ value, label: value }))} /></Form.Item>
-      <Form.Item name="eventCode" label="事件编码" rules={[{ required: true, pattern: /^demo\.telemetry\.[\w.-]+$/, message: '请使用 demo.telemetry. 前缀及字母、数字、点或横线' }, { max: 128 }]}><Input style={{ width: 260 }} maxLength={128} /></Form.Item>
+    <div className={styles.fields}>
+      <Form.Item name="eventType" label="事件类型" rules={[{ required: true }]}><Select options={['LOGIN', 'PAGE_VIEW', 'ACTION', 'BUSINESS'].map(value => ({ value, label: value }))} /></Form.Item>
+      <Form.Item name="eventCode" label="事件编码" rules={[{ required: true, pattern: /^demo\.telemetry\.[\w.-]+$/, message: '请使用 demo.telemetry. 前缀及字母、数字、点或横线' }, { max: 128 }]}><Input maxLength={128} /></Form.Item>
       <Form.Item name="bizId" label="业务标识" rules={[{ max: 128 }]}><Input maxLength={128} /></Form.Item>
-      <Form.Item name="result" label="业务结果" rules={[{ required: true }]}><Select style={{ width: 130 }} options={['SUCCESS', 'FAIL'].map(value => ({ value, label: value }))} /></Form.Item>
+      <Form.Item name="result" label="业务结果" rules={[{ required: true }]}><Select options={['SUCCESS', 'FAIL'].map(value => ({ value, label: value }))} /></Form.Item>
       <Form.Item name="duration" label="耗时（毫秒）" rules={[{ type: 'number', min: 0 }]}><InputNumber min={0} /></Form.Item>
-    </Space>
+    </div>
     <Form.Item name="properties" label="扩展属性 JSON" rules={[{ required: true }, { validator: async (_, value: string) => { try { parseProperties(value); } catch { throw new Error('请输入有效的 JSON 对象，例如 {"source":"demo"}'); } } }]}>
-      <Input.TextArea rows={4} maxLength={8000} />
+      <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} className={styles.json} maxLength={8000} />
     </Form.Item>
     <Space wrap>
-      <Button type="primary" htmlType="submit">触发事件上报</Button>
-      <Button onClick={() => { telemetry.page(context); record('浏览：已触发调用', context, `telemetry.page(${JSON.stringify(context)});`); }}>演示 page()</Button>
-      <Button onClick={() => { const options = { eventType: 'LOGIN' as const, module: 'telemetry-demo', result: 'SUCCESS', properties: context }; telemetry.track('demo.telemetry.login', options); record('模拟登录事件：已触发调用', options, `telemetry.track('demo.telemetry.login', ${JSON.stringify(options)});`); }}>模拟登录事件</Button>
+      <Button type="primary" htmlType="submit">上报事件</Button>
+      <Button onClick={() => { telemetry.page(context); record('浏览：已触发调用', context, `telemetry.page(${JSON.stringify(context)});`); }}>上报页面浏览</Button>
+      <Button title="仅上报事件，保留当前登录状态" onClick={() => { const options = { eventType: 'LOGIN' as const, module: 'telemetry-demo', result: 'SUCCESS', properties: context }; telemetry.track('demo.telemetry.login', options); record('模拟登录事件：已触发调用', options, `telemetry.track('demo.telemetry.login', ${JSON.stringify(options)});`); }}>模拟登录事件</Button>
     </Space>
-    <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>模拟登录仅发送事件，不改变登录状态。page() 使用 SDK 固定编码 page.view，通过 properties.demoRunId 识别本次测试。</Typography.Paragraph>
   </Form>;
 
-  const errors = <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-    <Alert type="info" showIcon title="按钮会产生真实异常数据" description="全局异常由 SDK 的 error / unhandledrejection 监听器捕获，控制台可能显示错误；开发模式可能显示错误覆盖层。可在异常详情中查看此前事件形成的 breadcrumbs。" />
+  const errors = <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+    <Alert type="warning" showIcon title="以下操作会触发真实异常，开发环境可能弹出错误提示。" />
     <Space wrap>
       <Button danger disabled={!ready} onClick={() => {
         const message = `TelemetryDemo主动触发异常 [${runId}]`;
@@ -111,47 +111,95 @@ export default function TelemetryDemoPage() {
       <Button disabled={!ready || count === null} onClick={() => captureBatch(false)}>重复同类异常</Button>
       <Button disabled={!ready || count === null} onClick={() => captureBatch(true)}>触发不同异常</Button>
     </Space>
-    <Typography.Text type="secondary">同类异常复用同一个 Error 对象，预期归入同一 Issue；不同异常使用不同字母消息，预期分为多个 Issue。已有相同测试数据时，应比较事件数量增量。</Typography.Text>
     <Card size="small" title="React 异常边界">
-      <Space style={{ marginBottom: 12 }}>
+      <Space style={{ marginBottom: 8 }}>
         <Button disabled={!ready || crash} onClick={() => { record('React 异常：已请求触发', { demoRunId: runId }, '<TelemetryErrorBoundary fallback={fallback}><CrashDemo /></TelemetryErrorBoundary>'); setCrash(true); }}>触发局部渲染异常</Button>
         <Button onClick={() => { setCrash(false); setBoundaryKey(key => key + 1); }}>恢复组件</Button>
       </Space>
-      <TelemetryErrorBoundary key={boundaryKey} fallback={<Alert type="error" title="局部异常已由 TelemetryErrorBoundary 捕获，点击恢复组件继续测试" />}>
+      <TelemetryErrorBoundary key={boundaryKey} fallback={<Alert type="error" title="已捕获渲染异常，请恢复组件后重试" />}>
         <CrashDemo crash={crash} runId={runId} />
       </TelemetryErrorBoundary>
     </Card>
   </Space>;
 
-  return <div className="fa-full-content-p12" style={{ overflow: 'auto' }}>
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Card title="Telemetry 交互测试台" extra={<Tag color={ready ? 'green' : 'orange'}>{ready ? 'SDK 已初始化' : 'SDK 未初始化'}</Tag>}>
-        <Alert showIcon type="info" title="操作记录只表示触发调用，不代表上报成功或数据已落库" description="使用当前应用和登录身份发送真实测试数据；请确保应用已配置且允许上报。结果需到 Telemetry 管理页面核对。" />
-        <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }} style={{ marginTop: 16 }} items={[
-          { key: 'run', label: '本次 demoRunId', children: <Typography.Text copyable>{runId}</Typography.Text> },
+  return (
+    <div className={`fa-full-content-p12 ${styles.page}`}>
+      <Card
+        size="small"
+        title="Telemetry 测试台"
+        extra={
+          <Space>
+            <Tag color={ready ? 'success' : 'warning'}>{ready ? 'SDK 已初始化' : 'SDK 未初始化'}</Tag>
+            <Button size="small" onClick={() => setSnapshot(telemetry.isInitialized() ? telemetry.getBasePayload() : undefined)}>
+              刷新状态
+            </Button>
+          </Space>
+        }
+      >
+        <Typography.Text type="secondary" className={styles.notice}>
+          {ready ? '测试将以当前登录身份上报真实数据。本地记录仅表示已调用 SDK。' : 'SDK 尚未初始化，请检查应用配置后刷新状态。'}
+        </Typography.Text>
+        <Descriptions size="small" column={{ xs: 1, md: 2, xl: 3 }} items={[
+          { key: 'run', label: '测试 ID', children: <Typography.Text copyable>{runId}</Typography.Text> },
           { key: 'app', label: '应用标识', children: snapshot?.appKey || '未配置' },
           { key: 'environment', label: '环境 / 客户端', children: snapshot ? `${snapshot.environment} / ${snapshot.clientType}` : '—' },
           { key: 'release', label: '版本', children: snapshot?.release || '—' },
           { key: 'session', label: '会话', children: snapshot?.sessionId || '—' },
           { key: 'user', label: '用户 / 租户', children: `${snapshot?.userId || '匿名'} / ${snapshot?.tenantId || '无'}` },
         ]} />
-        <Button onClick={() => setSnapshot(telemetry.isInitialized() ? telemetry.getBasePayload() : undefined)}>刷新状态</Button>
       </Card>
-      <Card><Tabs items={[
-        { key: 'events', label: '事件上报', children: events },
-        { key: 'errors', label: '异常与聚合', children: errors },
-        { key: 'context', label: '上下文与请求头', children: <><Typography.Paragraph>只读展示当前 SDK 状态，不重新初始化，也不更改登录身份。</Typography.Paragraph><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify({ payload: snapshot, headers: ready ? telemetry.getRequestHeaders() : {} }, null, 2)}</pre></> },
-      ]} /></Card>
-      <Card title="结果验证">
-        <Space wrap>{[['dashboard', '统计看板'], ['issue', '异常 Issue'], ['event', '异常事件'], ['stat-event', '业务事件']].map(([path, name]) => <Link key={path} to={`/admin/system/telemetry/${path}`}>{name}</Link>)}</Space>
-        <Typography.Paragraph style={{ marginTop: 12 }}>按触发时间、当前用户和 demo.telemetry.* 事件编码查找；在详情的 properties / context 中核对 demoRunId。全局及 React 异常将 demoRunId 放在消息中。管理页面需要对应菜单权限。</Typography.Paragraph>
-        <Typography.Paragraph type="secondary">建议依次触发业务事件 → 手动异常 → 查看 breadcrumbs → 重复同类异常并比较 Issue 计数。后台异步处理可能有延迟，每日聚合依赖定时任务，按钮操作不会立即完成每日统计。</Typography.Paragraph>
-      </Card>
-      <Card title="本地操作记录（最近 50 条）" extra={<Button onClick={() => setOperations([])}>清空本地记录</Button>}>
-        <Table<Operation> size="small" rowKey="id" dataSource={operations} pagination={{ pageSize: 5 }} columns={[
-          { title: '时间', dataIndex: 'time', width: 130 }, { title: '场景', dataIndex: 'scenario' },
-        ]} expandable={{ expandedRowRender: row => <><Typography.Text strong>输入参数</Typography.Text><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.detail}</pre><Typography.Text strong>调用示例</Typography.Text><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.code}</pre></> }} />
-      </Card>
-    </Space>
-  </div>;
+
+      <div className={styles.workspace}>
+        <Card size="small" className={styles.tests}>
+          <Tabs size="small" items={[
+            { key: 'events', label: '事件上报', children: events },
+            { key: 'errors', label: '异常与聚合', children: errors },
+            {
+              key: 'context',
+              label: '上下文与请求头',
+              children: <pre>{JSON.stringify({ payload: snapshot, headers: ready ? telemetry.getRequestHeaders() : {} }, null, 2)}</pre>,
+            },
+          ]} />
+        </Card>
+
+        <Card
+          size="small"
+          title={<Space>本地操作记录<Tag>{operations.length} / 50</Tag></Space>}
+          extra={<Button size="small" disabled={!operations.length} onClick={() => setOperations([])}>清空记录</Button>}
+        >
+          <Table<Operation>
+            size="small"
+            rowKey="id"
+            dataSource={operations}
+            pagination={{ pageSize: 5, size: 'small', hideOnSinglePage: true }}
+            locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无操作记录" /> }}
+            columns={[
+              { title: '时间', dataIndex: 'time', width: 112 },
+              { title: '场景', dataIndex: 'scenario' },
+            ]}
+            expandable={{
+              expandedRowRender: row => (
+                <>
+                  <Typography.Text strong>输入参数</Typography.Text>
+                  <pre>{row.detail}</pre>
+                  <Typography.Text strong>调用示例</Typography.Text>
+                  <pre>{row.code}</pre>
+                </>
+              ),
+            }}
+          />
+        </Card>
+      </div>
+
+      <Flex className={styles.results} align="center" gap={12} wrap>
+        <Typography.Text strong>核对结果</Typography.Text>
+        <Flex gap={16} wrap>
+          {[['dashboard', '统计看板'], ['issue', '异常 Issue'], ['event', '异常事件'], ['stat-event', '业务事件']].map(([path, name]) => (
+            <Link key={path} to={`/admin/system/telemetry/${path}`}>{name}</Link>
+          ))}
+        </Flex>
+        <Typography.Text type="secondary">按测试 ID（demoRunId）查找，数据可能延迟显示。</Typography.Text>
+      </Flex>
+    </div>
+  );
 }

@@ -1,0 +1,41 @@
+.page {
+  container-type: inline-size;
+  overflow: auto;
+}
+
+.workspace,
+.settings {
+  display: grid;
+  gap: 12px;
+}
+
+.workspace {
+  grid-template-columns: minmax(400px, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+
+.settings > :global(.ant-card) > :global(.ant-card-body),
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form :global(.ant-form-item) {
+  margin-bottom: 0;
+}
+
+.form :global(.ant-form-item-label) {
+  padding-bottom: 4px;
+}
+
+.form > :global(.ant-space) {
+  padding-top: 10px;
+  border-top: 1px solid var(--fa-border-color);
+}
+
+@container (max-width: 880px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

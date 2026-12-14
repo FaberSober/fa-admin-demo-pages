@@ -25,7 +25,7 @@ export default function DemoTheme() {
 
   return (
     <div className="fa-full-content-p12 fa-flex-column fa-gap12">
-      <Card title="颜色选择器">
+      <Card size="small" title="颜色选择器">
         <ColorPicker
           value={color}
           onChange={(v,hex) => {
@@ -35,7 +35,7 @@ export default function DemoTheme() {
         />
       </Card>
 
-      <Card title="亮色、暗色、主题色切换">
+      <Card size="small" title="亮色、暗色、主题色切换">
         <div className="fa-flex-row-center">
           <InputColor value={primaryColor} onChange={(v:string) => handleChangeThemeColor(v)} style={{width: 25, height: 25}} />
 
@@ -71,7 +71,7 @@ export default function DemoTheme() {
             <Tag color="default">default</Tag>
           </Space>
 
-          <Space size={[0, 8]} wrap className="fa-mt12">
+          <Space size={8} wrap className="fa-mt12">
             <Tag color="#f50">#f50</Tag>
             <Tag color="#2db7f5">#2db7f5</Tag>
             <Tag color="#87d068">#87d068</Tag>

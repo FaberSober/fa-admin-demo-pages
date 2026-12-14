@@ -3,7 +3,7 @@ import { Card, Dropdown, message } from 'antd';
 export default function ContextMenuDemo() {
   return (
     <div className="fa-full-content-p12">
-      <Card title="右键菜单" className="fa-mb12">
+      <Card size="small" title="右键菜单" className="fa-mb12">
         <Dropdown
           trigger={['contextMenu']}
           menu={{

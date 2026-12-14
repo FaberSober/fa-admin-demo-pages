@@ -11,7 +11,7 @@ export default function route() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="选择项目中的路由" className="fa-mb12">
+      <Card size="small" title="选择项目中的路由" className="fa-mb12">
         <div>选中值：{array}</div>
         <RouteCascader value={array} onChange={(v:any) => setArray(v)} />
       </Card>

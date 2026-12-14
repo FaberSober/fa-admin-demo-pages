@@ -1,3 +1,4 @@
+import styles from './index.module.css';
 import { BellOutlined, ReloadOutlined, SendOutlined } from '@ant-design/icons';
 import { browserPushApi } from '@features/fa-admin-demo-pages/services';
 import { Alert, Button, Card, Descriptions, Form, Input, message, Space, Tag, Typography } from 'antd';
@@ -301,120 +302,74 @@ export default function BrowserNotificationDemoPage() {
   const pushSubscriptionColor = pushSubscriptionState === 'synced' ? 'success' : pushSubscriptionState === 'error' ? 'error' : 'default';
 
   return (
-    <div className="fa-full-content-p12" style={{ overflow: 'auto' }}>
-      <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-        <Card title="浏览器系统通知 Demo" extra={<Tag color={workerColor}>Service Worker：{workerLabel}</Tag>}>
-          <Alert
-            showIcon
-            type="info"
-            title="此 Demo 会发送操作系统级通知"
-            description="通知样式由 Chrome 和操作系统决定。生产环境需要 HTTPS；本地开发请使用 localhost。"
-          />
-          <Descriptions
-            size="small"
-            column={{ xs: 1, sm: 2, lg: 3 }}
-            style={{ marginTop: 16 }}
-            items={[
+    <div className={`fa-full-content-p12 ${styles.page}`}>
+      <div className={styles.workspace}>
+        <div className={styles.settings}>
+          <Card size="small" title="通知权限" extra={<Tag color={permissionColor}>{permissionLabel}</Tag>}>
+            <Descriptions size="small" column={{ xs: 1, sm: 2 }} items={[
               { key: 'context', label: '安全上下文', children: secureContext ? '是' : '否' },
-              {
-                key: 'notification',
-                label: 'Notifications API',
-                children: notificationSupported ? '支持' : '不支持',
-              },
-              {
-                key: 'serviceWorker',
-                label: 'Service Worker API',
-                children: serviceWorkerSupported ? '支持' : '不支持',
-              },
-              {
-                key: 'permission',
-                label: '通知权限',
-                children: <Tag color={permissionColor}>{permissionLabel}</Tag>,
-              },
-            ]}
-          />
-          <Space wrap>
-            <Button
-              type="primary"
-              icon={<BellOutlined />}
-              loading={requestingPermission}
-              disabled={!notificationSupported || !secureContext}
-              onClick={requestPermission}
-            >
-              请求通知权限
-            </Button>
-            <Button icon={<ReloadOutlined />} disabled={!notificationSupported} onClick={refreshPermission}>
-              刷新权限状态
-            </Button>
-          </Space>
-        </Card>
-
-        {permission === 'denied' && (
-          <Alert
-            showIcon
-            type="warning"
-            title="通知权限已被拒绝"
-            description="浏览器不会再次自动弹出授权框。请在 Chrome 的站点设置中允许通知，再点击“刷新权限状态”。"
-          />
-        )}
-
-        {workerState === 'insecure' && (
-          <Alert showIcon type="error" title="当前页面不是安全上下文" description="Service Worker 和浏览器通知需要 HTTPS；本地开发可使用 localhost。" />
-        )}
-
-        {workerState === 'unsupported' && (
-          <Alert showIcon type="warning" title="当前浏览器不支持所需 API" description="发送系统通知需要 Notifications API 和 Service Worker API。" />
-        )}
-
-        {workerState === 'error' && (
-          <Alert showIcon type="error" title="Service Worker 注册失败" description="请确认 /admin/browser-notification-sw.js 可访问后刷新页面重试。" />
-        )}
-
-        <Card title="浏览器推送订阅">
-          <Alert
-            showIcon
-            type="info"
-            title="订阅当前浏览器并绑定到当前登录用户"
-            description="订阅后可向当前登录用户的浏览器发送服务端测试推送；即使关闭接收页面，Service Worker 仍可显示通知。新建订阅需要服务端配置 fa.push.webpush.vapid-public-key。"
-          />
-          <Descriptions
-            size="small"
-            column={{ xs: 1, sm: 2 }}
-            style={{ marginTop: 16 }}
-            items={[
+              { key: 'notification', label: 'Notifications API', children: notificationSupported ? '支持' : '不支持' },
+              { key: 'worker', label: 'Service Worker', children: <Tag color={workerColor}>{workerLabel}</Tag> },
               { key: 'push', label: 'Push API', children: pushSupported ? '支持' : '不支持' },
-              {
-                key: 'subscription',
-                label: '当前浏览器订阅',
-                children: <Tag color={pushSubscriptionColor}>{pushSubscriptionLabel}</Tag>,
-              },
-            ]}
-          />
-          <Space wrap>
-            <Button
-              type="primary"
-              icon={<BellOutlined />}
-              loading={subscribing}
-              disabled={!registration || !notificationSupported || !pushSupported || !secureContext || permission === 'denied'}
-              onClick={subscribeBrowserPush}
-            >
-              {browserSubscription ? '同步此浏览器订阅' : '订阅此浏览器'}
-            </Button>
-            <Button danger loading={unsubscribing} disabled={!registration || !pushSupported || !browserSubscription} onClick={unsubscribeBrowserPush}>
-              取消订阅
-            </Button>
-            <Button
-              icon={<ReloadOutlined />}
-              disabled={!registration || !pushSupported}
-              onClick={() => registration && void refreshPushSubscription(registration)}
-            >
-              刷新订阅状态
-            </Button>
-          </Space>
-        </Card>
+            ]} />
+            <Space wrap>
+              <Button
+                type="primary"
+                icon={<BellOutlined />}
+                loading={requestingPermission}
+                disabled={!notificationSupported || !secureContext}
+                onClick={requestPermission}
+              >
+                请求通知权限
+              </Button>
+              <Button icon={<ReloadOutlined />} disabled={!notificationSupported} onClick={refreshPermission}>
+                刷新权限状态
+              </Button>
+            </Space>
+            {permission === 'denied' && (
+              <Alert showIcon type="warning" title="请在浏览器站点设置中允许通知，再刷新权限状态。" />
+            )}
+            {workerState === 'insecure' && (
+              <Alert showIcon type="error" title="请使用 HTTPS 或 localhost 访问此页面。" />
+            )}
+            {workerState === 'unsupported' && (
+              <Alert showIcon type="warning" title="当前浏览器不支持系统通知所需的 API。" />
+            )}
+            {workerState === 'error' && (
+              <Alert showIcon type="error" title="注册失败，请检查 /admin/browser-notification-sw.js 后刷新页面。" />
+            )}
+          </Card>
 
-        <Card title="发送本地测试通知">
+          <Card size="small" title="浏览器订阅" extra={<Tag color={pushSubscriptionColor}>{pushSubscriptionLabel}</Tag>}>
+            <Typography.Text type="secondary">订阅后，当前浏览器可在页面关闭时接收此账号的推送。</Typography.Text>
+            <Space wrap>
+              <Button
+                type="primary"
+                icon={<BellOutlined />}
+                loading={subscribing}
+                disabled={!registration || !notificationSupported || !pushSupported || !secureContext || permission === 'denied'}
+                onClick={subscribeBrowserPush}
+              >
+                {browserSubscription ? '同步此浏览器订阅' : '订阅此浏览器'}
+              </Button>
+              <Button danger loading={unsubscribing} disabled={!registration || !pushSupported || !browserSubscription} onClick={unsubscribeBrowserPush}>
+                取消订阅
+              </Button>
+              <Button
+                icon={<ReloadOutlined />}
+                disabled={!registration || !pushSupported}
+                onClick={() => registration && void refreshPushSubscription(registration)}
+              >
+                刷新订阅状态
+              </Button>
+            </Space>
+          </Card>
+
+        </div>
+
+        <Card size="small" title="发送测试通知">
           <Form<NotificationFormValues>
+            className={styles.form}
             form={form}
             layout="vertical"
             initialValues={{
@@ -441,8 +396,11 @@ export default function BrowserNotificationDemoPage() {
                 { max: 200, message: '正文不能超过 200 个字符' },
               ]}
             >
-              <Input.TextArea rows={3} maxLength={200} showCount placeholder="通知正文" />
+              <Input.TextArea autoSize={{ minRows: 3, maxRows: 7 }} maxLength={200} showCount placeholder="通知正文" />
             </Form.Item>
+            <Typography.Text type="secondary">
+              本地通知仅发到当前浏览器，服务端推送会发到当前账号已订阅的浏览器。
+            </Typography.Text>
             <Space wrap>
               <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={sending} disabled={!registration || permission !== 'granted'}>
                 发送本地通知
@@ -451,14 +409,9 @@ export default function BrowserNotificationDemoPage() {
                 发送服务端推送
               </Button>
             </Space>
-            {workerState !== 'ready' && (
-              <Typography.Text type="secondary" style={{ marginLeft: 12 }}>
-                Service Worker 就绪后即可发送。
-              </Typography.Text>
-            )}
           </Form>
         </Card>
-      </Space>
+      </div>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export default function DemoFont() {
 
   return (
     <div className="fa-full-content-p12 fa-flex-column fa-gap12 fa-scroll">
-      <Card title="字体示例">
+      <Card size="small" title="字体示例">
         <Space orientation="vertical" style={{ width: '100%' }}>
           <label htmlFor="font-demo-preview">预览文本</label>
           <Input.TextArea
@@ -45,8 +45,8 @@ export default function DemoFont() {
 
       <div className="grid grid-cols-1 gap-[12px] min-[1200px]:grid-cols-3">
         {specimens.map(({ name, usage, fontFamily, text }) => (
-          <Card key={name} title={name} extra={<Typography.Text type="secondary">{usage}</Typography.Text>}>
-            <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+          <Card size="small" key={name} title={name} extra={<Typography.Text type="secondary">{usage}</Typography.Text>}>
+            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
               {weights.map((fontWeight) => (
                 <div key={fontWeight}>
                   <Typography.Text type="secondary">字重 {fontWeight}</Typography.Text>
@@ -60,7 +60,7 @@ export default function DemoFont() {
         ))}
       </div>
 
-      <Card title="等宽数字 · 登录时间">
+      <Card size="small" title="等宽数字 · 登录时间">
         <Space
           orientation="vertical"
           style={{

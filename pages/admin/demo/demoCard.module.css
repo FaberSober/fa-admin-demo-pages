@@ -1,0 +1,11 @@
+.paragraph {
+  margin-block: 8px;
+}
+
+.paragraph:first-child {
+  margin-block-start: 0;
+}
+
+.paragraph:last-child {
+  margin-block-end: 0;
+}

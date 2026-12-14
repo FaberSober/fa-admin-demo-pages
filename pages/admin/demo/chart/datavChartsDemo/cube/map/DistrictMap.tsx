@@ -4,7 +4,13 @@ import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
 
 const mapName = 'fa-china-provinces';
 
-export default function DistrictMap() {
+interface DistrictMapProps {
+  series?: echarts.EChartsOption['series'];
+  regions?: { name: string; itemStyle: { areaColor: string } }[];
+  showLabels?: boolean;
+}
+
+export default function DistrictMap({ series, regions, showLabels = true }: DistrictMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const { token } = theme.useToken();
@@ -25,15 +31,17 @@ export default function DistrictMap() {
         echarts.registerMap(mapName, data);
       }
       chart.setOption({
-        tooltip: { trigger: 'item', formatter: '{b}' },
+        tooltip: { trigger: 'item', formatter: '{b}', confine: true },
         geo: {
           map: mapName,
           roam: true,
-          label: { show: true, color: token.colorText, fontSize: 10 },
+          regions,
+          label: { show: showLabels, color: token.colorText, fontSize: 11 },
+          scaleLimit: { min: 0.7, max: 12 },
           itemStyle: { areaColor: token.colorPrimaryBg, borderColor: token.colorPrimary },
-          emphasis: { itemStyle: { areaColor: token.colorPrimaryBgHover }, label: { color: token.colorText } },
+          emphasis: { itemStyle: { areaColor: token.colorPrimaryBgHover }, label: { show: true, color: token.colorText } },
         },
-        series: [{
+        series: series ?? [{
           type: 'scatter',
           coordinateSystem: 'geo',
           itemStyle: { color: token.colorError },
@@ -50,7 +58,7 @@ export default function DistrictMap() {
       observer.disconnect();
       chart.dispose();
     };
-  }, [token]);
+  }, [token, series, regions, showLabels]);
 
   return (
     <div style={{ width: '100%', height: '100%', minHeight: 320 }}>

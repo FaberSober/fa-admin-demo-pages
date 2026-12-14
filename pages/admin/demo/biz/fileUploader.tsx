@@ -1,3 +1,4 @@
+import demoCard from '../demoCard.module.css';
 import React, { useState } from 'react';
 import { Card } from 'antd';
 import { UploadFileLocal, UploadFileLocalMultiple } from '@fa/ui';
@@ -13,8 +14,8 @@ export default function FileUploader() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="单文件上传" className="fa-mb12">
-        <p>说明：1. onChange返回文件ID；</p>
+      <Card size="small" title="单文件上传" className="fa-mb12">
+        <p className={demoCard.paragraph}>说明：1. onChange返回文件ID；</p>
         <UploadFileLocal
           value={fileId}
           onChange={(v) => {
@@ -22,11 +23,11 @@ export default function FileUploader() {
             setFileId(v);
           }}
         />
-        <p>返回值展示：{fileId}</p>
+        <p className={demoCard.paragraph}>返回值展示：{fileId}</p>
       </Card>
 
-      <Card title="多文件上传" className="fa-mb12">
-        <p>说明：1. 打开文件夹支持多选文件；2. 可设置最大选择文件数（这里设置为3）；3. onChange返回文件ID数组；</p>
+      <Card size="small" title="多文件上传" className="fa-mb12">
+        <p className={demoCard.paragraph}>说明：1. 打开文件夹支持多选文件；2. 可设置最大选择文件数（这里设置为3）；3. onChange返回文件ID数组；</p>
         <UploadFileLocalMultiple
           value={array}
           onChange={(v) => {
@@ -35,7 +36,7 @@ export default function FileUploader() {
           }}
           maxCount={3}
         />
-        <p>返回值展示：{JSON.stringify(array)}</p>
+        <p className={demoCard.paragraph}>返回值展示：{JSON.stringify(array)}</p>
       </Card>
     </div>
   );

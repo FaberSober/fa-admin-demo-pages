@@ -17,7 +17,7 @@ export default function DemoAdvanceBizGrid() {
 
   return (
     <div className="fa-full-content-p12">
-      <Card title="基本示例" className="fa-mb12">
+      <Card size="small" title="基本示例" className="fa-mb12">
         <FaGridLayout
           layout={[
             {i: '1', x: 0, y: 0, w: 1, h: 1},

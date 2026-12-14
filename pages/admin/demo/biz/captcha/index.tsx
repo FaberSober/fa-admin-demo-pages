@@ -113,7 +113,7 @@ function createSliderChallenge(): SliderChallenge {
 
 function CaptchaDemoCard({ title, description, extra, children }: { title: string; description: string; extra: ReactNode; children: ReactNode }) {
   return (
-    <Card title={title} extra={extra} className="fa-captcha-demo-card">
+    <Card size="small" title={title} extra={extra} className="fa-captcha-demo-card">
       <Typography.Paragraph type="secondary">{description}</Typography.Paragraph>
       {children}
     </Card>
@@ -158,7 +158,7 @@ function CaptchaLoginForm({
   }
 
   return (
-    <Card title={title} extra={<Button aria-label={`刷新${title}`} icon={<ReloadOutlined />} onClick={refreshCaptcha} />} className="fa-captcha-demo-card">
+    <Card size="small" title={title} extra={<Button aria-label={`刷新${title}`} icon={<ReloadOutlined />} onClick={refreshCaptcha} />} className="fa-captcha-demo-card">
       <Typography.Paragraph type="secondary">{description}</Typography.Paragraph>
       <Form className="fa-captcha-login-form" form={form} layout="vertical" onFinish={handleFinish}>
         <Form.Item label="账号" name="account" rules={[{ required: true, message: '请输入账号' }]}>
