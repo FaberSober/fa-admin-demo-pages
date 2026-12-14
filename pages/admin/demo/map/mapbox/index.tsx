@@ -1,5 +1,5 @@
 import type { EChartsOption } from '@features/fa-admin-pages/components/echarts/runtime';
-import { Button, Flex, Segmented, Typography, theme } from 'antd';
+import { Button, Flex, Typography, theme } from 'antd';
 import { useState } from 'react';
 import DistrictMap from '../../chart/datavChartsDemo/cube/map/DistrictMap';
 import styles from './index.module.css';
@@ -28,8 +28,15 @@ const levels = [
 ];
 
 export default function DistrictMapPage() {
+  return (
+    <div className={`fa-full-content-p12 ${styles.page}`}>
+      {modes.map(mode => <MapCard key={mode} mode={mode} />)}
+    </div>
+  );
+}
+
+function MapCard({ mode }: { mode: Mode }) {
   const { token } = theme.useToken();
-  const [mode, setMode] = useState<Mode>('行政区');
   const [revision, setRevision] = useState(0);
   const routes = mode === '城市连线';
   const bubbles = mode === '城市气泡';
@@ -59,24 +66,22 @@ export default function DistrictMapPage() {
   }] : [];
 
   return (
-    <div className={`fa-full-content-p12 ${styles.page}`}>
-      <section className={styles.panel} style={{ background: token.colorBgContainer, borderColor: token.colorBorderSecondary }}>
-        <Flex align="center" justify="space-between" gap={8} wrap className={styles.toolbar} style={{ borderColor: token.colorBorderSecondary }}>
-          <Segmented<Mode> options={[...modes]} value={mode} onChange={setMode} />
-          <Flex align="center" gap={12}>
-            {mode !== '行政区' && <Typography.Text type="secondary">模拟数据</Typography.Text>}
-            <Button size="small" onClick={() => setRevision(value => value + 1)}>重置视图</Button>
-          </Flex>
+    <section className={styles.panel} style={{ background: token.colorBgContainer, borderColor: token.colorBorderSecondary }}>
+      <Flex align="center" justify="space-between" gap={8} wrap className={styles.toolbar} style={{ borderColor: token.colorBorderSecondary }}>
+        <Typography.Text strong>{mode}</Typography.Text>
+        <Flex align="center" gap={12}>
+          {mode !== '行政区' && <Typography.Text type="secondary">模拟数据</Typography.Text>}
+          <Button size="small" onClick={() => setRevision(value => value + 1)}>重置视图</Button>
         </Flex>
-        <div className={styles.canvas}>
-          <DistrictMap key={revision} series={series} regions={regions} showLabels={mode === '行政区'} />
-          {regions && (
-            <Flex align="center" gap={4} className={styles.legend} style={{ background: token.colorBgContainer, color: token.colorTextSecondary }}>
-              低{colors.map(color => <span key={color} style={{ background: color }} />)}高
-            </Flex>
-          )}
-        </div>
-      </section>
-    </div>
+      </Flex>
+      <div className={styles.canvas}>
+        <DistrictMap key={revision} series={series} regions={regions} showLabels={mode === '行政区'} />
+        {regions && (
+          <Flex align="center" gap={4} className={styles.legend} style={{ background: token.colorBgContainer, color: token.colorTextSecondary }}>
+            低{colors.map(color => <span key={color} style={{ background: color }} />)}高
+          </Flex>
+        )}
+      </div>
+    </section>
   );
 }
