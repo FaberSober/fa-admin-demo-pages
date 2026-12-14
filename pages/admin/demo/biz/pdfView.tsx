@@ -40,7 +40,7 @@ export default function PdfPreviewDemo() {
       <header className={styles.header}>
         <div className={styles.titleGroup}>
           <h1>PDF 预览</h1>
-          <p>使用 kkFileView 预览 PDF 文件。</p>
+          <p>上传 PDF 后使用独立阅读器预览。</p>
         </div>
         <div className={styles.actions}>
           <UploadFileLocal accept=".pdf,application/pdf" showUploadList={false} beforeUpload={beforeUpload} onFileChange={handleUploadChange} />
@@ -54,8 +54,8 @@ export default function PdfPreviewDemo() {
         <Tag bordered={false}>{uploadedPdf ? '已上传文件' : '内置示例'}</Tag>
       </div>
       <div className={styles.viewer} key={previewVersion}>
-        {uploadedPdf ? <FaFileView fileId={uploadedPdf.id} waterMark={false} /> : (
-          <FaFileUrlView url="/plugins/pdfjs/test.pdf" filename={filename} waterMark={false} />
+        {uploadedPdf ? <FaFileView fileId={uploadedPdf.id} /> : (
+          <FaFileUrlView url="/plugins/pdfjs/test.pdf" filename={filename} />
         )}
       </div>
     </div>
