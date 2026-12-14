@@ -4,7 +4,7 @@ import { Badge, Button, Checkbox, Input, message, Modal, Slider, Space, Tag, Too
 import { FaUtils, FaResizeHorizontal, FaFlexRestLayout } from "@fa/ui";
 import { escape, findIndex, isNil, max, maxBy, min, trim } from "lodash";
 import { LockOutlined, PlusOutlined, UnlockOutlined } from "@ant-design/icons";
-import similarity from "similarity";
+import similarity from "./similarity";
 import './index.scss'
 
 

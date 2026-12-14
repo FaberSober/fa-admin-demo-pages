@@ -1,5 +1,4 @@
 import React, { Children, type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import * as echarts from '@features/fa-admin-pages/components/echarts/runtime';
 import type { ECharts, BarSeriesOption, EChartsOption } from '@features/fa-admin-pages/components/echarts/runtime';
 import { type Fa, ThemeLayoutContext, FaUtils } from '@fa/ui';
@@ -73,7 +72,7 @@ export default function DatavBarChartDemo() {
   const { themeDark } = useContext(ThemeLayoutContext);
 
   const chartRef = useRef<ECharts>();
-  const [id] = useState(uuidv4());
+  const [id] = useState(FaUtils.uuid);
   const [ready, setReady] = useState(false);
 
   const domRef = useRef<any | null>();
