@@ -8,13 +8,14 @@ import {
   SettingOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
-import { ThemeLayoutContext, UploadFileLocal } from '@fa/ui';
+import { type FilePreviewResource, PageLoading, ThemeLayoutContext, UploadFileLocal } from '@fa/ui';
 import { FaFileView, SampleFilePreview } from '@features/fa-admin-pages/components';
-import { Button, Badge, InputNumber, Segmented, Select, Switch } from 'antd';
+import { Button, Badge, Empty, InputNumber, Segmented, Select, Switch } from 'antd';
 import { fileSaveApi } from '@features/fa-admin-pages/services';
 import { previewProvider } from '@features/fa-admin-pages/components/file/previewProvider';
+import { previewError } from '@features/fa-admin-pages/components/file/previewError';
 import { modeHeader, type PreviewStatus } from '@features/fa-admin-pages/components/file/previewMode';
-import { useCallback, useContext, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import styles from './filePreview.module.css';
 
 const samples = [
@@ -54,7 +55,7 @@ const defaultEngine: Engine = previewProvider ? 'embedded' : 'standalone';
 const engines = { embedded: '本地预览', standalone: '独立服务' };
 type Engine = keyof typeof engines;
 const stages = { loading: '加载中', ready: '资源就绪', frame: '框架已加载', error: '加载失败' };
-const needsBackend = (file: string) => /\.(docx?|pptx?|zip)$/.test(file);
+const needsConversion = (file: string) => /\.(docx?|pptx?|zip)$/.test(file);
 
 function PreviewPane({
   engine,
@@ -62,12 +63,14 @@ function PreviewPane({
   fileId,
   options,
   uploadWatermark,
+  onDownloadUrl,
 }: {
   engine: Engine;
   sample: (typeof samples)[number];
   fileId?: string;
   options: Options;
   uploadWatermark: boolean;
+  onDownloadUrl?: (url?: string) => void;
 }) {
   const { themeDark } = useContext(ThemeLayoutContext);
   const [attempt, retry] = useState(0);
@@ -80,7 +83,32 @@ function PreviewPane({
     const elapsed = state === 'loading' ? undefined : Math.round(performance.now() - start.current);
     setStatus((prev) => ({ state, elapsed, size: size ?? prev.size }));
   }, []);
-  const loadSample = useCallback((key: string, signal: AbortSignal) => fileSaveApi.previewSample(key, modeHeader[engine], signal), [engine]);
+  const loadSample = useCallback(
+    async (key: string, signal: AbortSignal) => {
+      onDownloadUrl?.(undefined);
+      const resource = await fileSaveApi.previewSample(key, modeHeader[engine], signal);
+      if (!signal.aborted && resource.downloadAllowed) onDownloadUrl?.(resource.downloadUrl);
+      return resource;
+    },
+    [engine, onDownloadUrl],
+  );
+  const localSample = !fileId && engine === 'embedded' && !needsConversion(sample.file);
+  const [resource, setResource] = useState<FilePreviewResource>();
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    if (!localSample) return;
+    const controller = new AbortController();
+    loadSample(sample.file, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setResource(data);
+      })
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(previewError(cause, '获取文件预览资源失败，请稍后重试'));
+        onStatus('error');
+      });
+    return () => controller.abort();
+  }, [localSample, sample.file, attempt, loadSample, onStatus]);
   const label = engines[engine];
   return (
     <section aria-label={label} className={styles.pane}>
@@ -101,24 +129,14 @@ function PreviewPane({
             pending.current = true;
             start.current = performance.now();
             setStatus({ state: 'loading' });
+            setResource(undefined);
+            setError(undefined);
             retry((n) => n + 1);
           }}
         />
       </div>
       <div className={styles.surface} key={attempt}>
-        {!fileId && engine === 'embedded' && !needsBackend(sample.file) ? (
-          <SampleFilePreview
-            file={sample.file}
-            name={sample.name}
-            dark={options.theme === '跟随' ? themeDark : options.theme === '深色'}
-            watermark={options.watermark}
-            download={options.download}
-            mode={options.mode === '完整' ? 'full' : 'compact'}
-            page={options.page}
-            zoom={options.zoom}
-            onStatus={onStatus}
-          />
-        ) : (
+        {!localSample ? (
           <FaFileView
             fileId={fileId || sample.file}
             loadResource={fileId ? undefined : loadSample}
@@ -128,6 +146,22 @@ function PreviewPane({
             download={options.download}
             onStatus={onStatus}
           />
+        ) : error ? (
+          <Empty description={error} />
+        ) : resource ? (
+          <SampleFilePreview
+            file={resource.previewUrl}
+            name={sample.name}
+            dark={options.theme === '跟随' ? themeDark : options.theme === '深色'}
+            watermark={options.watermark}
+            download={options.download && resource.downloadAllowed}
+            mode={options.mode === '完整' ? 'full' : 'compact'}
+            page={options.page}
+            zoom={options.zoom}
+            onStatus={onStatus}
+          />
+        ) : (
+          <PageLoading />
         )}
       </div>
     </section>
@@ -141,6 +175,7 @@ export default function FilePreviewDemo() {
   const [compare, setCompare] = useState(false);
   const localVisible = compare || engine === 'embedded';
   const [sample, setSample] = useState(samples[0]);
+  const [downloadUrl, setDownloadUrl] = useState<string>();
   const [uploadWatermark, setUploadWatermark] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -149,6 +184,7 @@ export default function FilePreviewDemo() {
   const [options, setOptions] = useState<Options>(defaults);
 
   function choose(item: typeof sample) {
+    if (item !== sample || fileId) setDownloadUrl(undefined);
     setFileId(undefined);
     setSample(item);
     setOptions((prev) => ({ ...prev, page: 1 }));
@@ -218,14 +254,17 @@ export default function FilePreviewDemo() {
             }}
             onChange={(value) => {
               const id = Array.isArray(value) ? value[0] : value;
-              if (id) setFileId(id);
+              if (id) {
+                setDownloadUrl(undefined);
+                setFileId(id);
+              }
             }}
           >
             <Button type="dashed" loading={uploading} block icon={<UploadOutlined />}>
               上传文件预览
             </Button>
           </UploadFileLocal>
-          {localVisible && !fileId && !needsBackend(sample.file) && (
+          {localVisible && !fileId && !needsConversion(sample.file) && (
             <>
               <strong>本地阅读器主题</strong>
               <Segmented block options={['跟随', '浅色', '深色']} value={options.theme} onChange={(theme) => setOptions({ ...options, theme })} />
@@ -309,7 +348,7 @@ export default function FilePreviewDemo() {
                 下载
               </Button>
             ) : (
-              <Button type="link" size="small" href={'/file/preview/' + sample.file} download={sample.name} icon={<DownloadOutlined />}>
+              <Button type="link" size="small" href={downloadUrl} disabled={!downloadUrl} download={sample.name} icon={<DownloadOutlined />}>
                 下载
               </Button>
             ))}
@@ -324,6 +363,7 @@ export default function FilePreviewDemo() {
               <PreviewPane
                 key={[side, fileId || sample.file, revision].join(':')}
                 engine={side}
+                onDownloadUrl={side === engine ? setDownloadUrl : undefined}
                 fileId={fileId}
                 sample={sample}
                 options={options}
