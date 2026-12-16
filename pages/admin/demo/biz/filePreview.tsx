@@ -1,13 +1,30 @@
-import { CloseOutlined, DownloadOutlined, MenuFoldOutlined, MenuUnfoldOutlined, ReloadOutlined, SettingOutlined, UploadOutlined } from '@ant-design/icons';
+import {
+  CloseOutlined,
+  SplitCellsOutlined,
+  DownloadOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  ReloadOutlined,
+  SettingOutlined,
+  UploadOutlined,
+} from '@ant-design/icons';
 import { ThemeLayoutContext, UploadFileLocal } from '@fa/ui';
-import { FilePreview, SampleFilePreview } from '@features/fa-admin-pages/components';
-import { Button, Flex, InputNumber, Segmented, Select, Switch } from 'antd';
-import { useContext, useState } from 'react';
+import { FaFileView, SampleFilePreview } from '@features/fa-admin-pages/components';
+import { Button, Badge, InputNumber, Segmented, Select, Switch } from 'antd';
+import { fileSaveApi } from '@features/fa-admin-pages/services';
+import { previewProvider } from '@features/fa-admin-pages/components/file/previewProvider';
+import { modeHeader, type PreviewStatus } from '@features/fa-admin-pages/components/file/previewMode';
+import { useCallback, useContext, useRef, useState } from 'react';
 import styles from './filePreview.module.css';
 
 const samples = [
   ['mountains.pdf', '山湖之间 · 环湖徒步观察手记', 'PDF¹'],
   ['sample.pdf', '文件预览测试', 'PDF²'],
+  ['minutes.doc', '步道导览项目会议纪要', 'DOC'],
+  ['survey.docx', '湖岸生态观察报告', 'DOCX'],
+  ['route.ppt', '环湖步道导览', 'PPT'],
+  ['review.pptx', '湖区观察回顾', 'PPTX'],
+  ['field.zip', '山湖之间 · 环湖资料包', 'ZIP'],
   ['records.xlsx', '湖区月度统计', 'XLSX'],
   ['birds.csv', '湖区鸟类观察记录', 'CSV'],
   ['trail.tsv', '环湖步道测点', 'TSV'],
@@ -25,24 +42,111 @@ const samples = [
 
 const defaults = { theme: '跟随', watermark: false, download: true, mode: '完整', zoom: 'page', page: 1 } as const;
 
-export default function FilePreviewDemo() {
+type Options = {
+  theme: string;
+  watermark: boolean;
+  download: boolean;
+  mode: string;
+  zoom: 'page' | 'width' | number;
+  page: number;
+};
+const defaultEngine: Engine = previewProvider ? 'embedded' : 'standalone';
+const engines = { embedded: '本地预览', standalone: '独立服务' };
+type Engine = keyof typeof engines;
+const stages = { loading: '加载中', ready: '资源就绪', frame: '框架已加载', error: '加载失败' };
+const needsBackend = (file: string) => /\.(docx?|pptx?|zip)$/.test(file);
+
+function PreviewPane({
+  engine,
+  sample,
+  fileId,
+  options,
+  uploadWatermark,
+}: {
+  engine: Engine;
+  sample: (typeof samples)[number];
+  fileId?: string;
+  options: Options;
+  uploadWatermark: boolean;
+}) {
   const { themeDark } = useContext(ThemeLayoutContext);
+  const [attempt, retry] = useState(0);
+  const start = useRef(performance.now());
+  const [status, setStatus] = useState<{ state: keyof typeof stages; size?: number; elapsed?: number }>({ state: 'loading' });
+  const pending = useRef(true);
+  const onStatus = useCallback<PreviewStatus>((state, size) => {
+    if (state === 'loading' && !pending.current) start.current = performance.now();
+    pending.current = state === 'loading';
+    const elapsed = state === 'loading' ? undefined : Math.round(performance.now() - start.current);
+    setStatus((prev) => ({ state, elapsed, size: size ?? prev.size }));
+  }, []);
+  const loadSample = useCallback((key: string, signal: AbortSignal) => fileSaveApi.previewSample(key, modeHeader[engine], signal), [engine]);
+  const label = engines[engine];
+  return (
+    <section aria-label={label} className={styles.pane}>
+      <div className={styles.paneBar}>
+        <strong>{label}</strong>
+        <output className={styles.hint}>
+          <Badge status={status.state === 'error' ? 'error' : status.state === 'loading' ? 'processing' : 'success'} /> {stages[status.state]}
+          {status.elapsed !== undefined && ' · ' + status.elapsed + ' ms'}
+          {status.size !== undefined && ' · ' + Math.ceil(status.size / 1024) + ' KiB'}
+        </output>
+        <Button
+          size="small"
+          type="text"
+          title={'刷新' + label}
+          aria-label={'刷新' + label}
+          icon={<ReloadOutlined />}
+          onClick={() => {
+            pending.current = true;
+            start.current = performance.now();
+            setStatus({ state: 'loading' });
+            retry((n) => n + 1);
+          }}
+        />
+      </div>
+      <div className={styles.surface} key={attempt}>
+        {!fileId && engine === 'embedded' && !needsBackend(sample.file) ? (
+          <SampleFilePreview
+            file={sample.file}
+            name={sample.name}
+            dark={options.theme === '跟随' ? themeDark : options.theme === '深色'}
+            watermark={options.watermark}
+            download={options.download}
+            mode={options.mode === '完整' ? 'full' : 'compact'}
+            page={options.page}
+            zoom={options.zoom}
+            onStatus={onStatus}
+          />
+        ) : (
+          <FaFileView
+            fileId={fileId || sample.file}
+            loadResource={fileId ? undefined : loadSample}
+            previewMode={engine}
+            reloadContainer={null}
+            waterMark={fileId ? uploadWatermark : options.watermark}
+            download={options.download}
+            onStatus={onStatus}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function FilePreviewDemo() {
   const [fileId, setFileId] = useState<string>();
-  const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
+  const [uploadName, setUploadName] = useState('');
+  const [engine, setEngine] = useState<Engine>(defaultEngine);
+  const [compare, setCompare] = useState(false);
+  const localVisible = compare || engine === 'embedded';
   const [sample, setSample] = useState(samples[0]);
   const [uploadWatermark, setUploadWatermark] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [width, setWidth] = useState('自适应');
   const [revision, setRevision] = useState(0);
-  const [options, setOptions] = useState<{
-    theme: string;
-    watermark: boolean;
-    download: boolean;
-    mode: string;
-    zoom: 'page' | 'width' | number;
-    page: number;
-  }>(defaults);
+  const [options, setOptions] = useState<Options>(defaults);
 
   function choose(item: typeof sample) {
     setFileId(undefined);
@@ -51,6 +155,8 @@ export default function FilePreviewDemo() {
   }
 
   function reset() {
+    setEngine(defaultEngine);
+    setCompare(false);
     choose(samples[0]);
     setWidth('自适应');
     setOptions(defaults);
@@ -70,6 +176,17 @@ export default function FilePreviewDemo() {
           </Button>
         </div>
         <div className={styles.fields}>
+          {previewProvider && (
+            <Segmented
+              block
+              options={(['embedded', 'standalone'] as const).map((value) => ({ value, label: engines[value] }))}
+              value={compare ? 'both' : engine}
+              onChange={(value) => {
+                setEngine(value as Engine);
+                setCompare(false);
+              }}
+            />
+          )}
           <label htmlFor="preview-sample">示例文件</label>
           <Select
             id="preview-sample"
@@ -95,7 +212,10 @@ export default function FilePreviewDemo() {
           <UploadFileLocal
             showUploadList={false}
             disabled={uploading}
-            onFileChange={({ file }) => setUploading(file.status === 'uploading')}
+            onFileChange={({ file }) => {
+              setUploading(file.status === 'uploading');
+              if (file.status === 'done') setUploadName(file.name);
+            }}
             onChange={(value) => {
               const id = Array.isArray(value) ? value[0] : value;
               if (id) setFileId(id);
@@ -105,10 +225,9 @@ export default function FilePreviewDemo() {
               上传文件预览
             </Button>
           </UploadFileLocal>
-          <span className={styles.hint}>上传 Office、ZIP 等文件可测试后台转换和按需取件。</span>
-          {!fileId && (
+          {localVisible && !fileId && !needsBackend(sample.file) && (
             <>
-              <strong>阅读器主题</strong>
+              <strong>本地阅读器主题</strong>
               <Segmented block options={['跟随', '浅色', '深色']} value={options.theme} onChange={(theme) => setOptions({ ...options, theme })} />
               {sample.file.endsWith('.pdf') && (
                 <>
@@ -141,15 +260,17 @@ export default function FilePreviewDemo() {
             </>
           )}
           <div className={styles.switches}>
-            <label htmlFor="preview-watermark">
-              用户水印
-              <Switch
-                id="preview-watermark"
-                size="small"
-                checked={fileId ? uploadWatermark : options.watermark}
-                onChange={(watermark) => (fileId ? setUploadWatermark(watermark) : setOptions({ ...options, watermark }))}
-              />
-            </label>
+            {localVisible && (
+              <label htmlFor="preview-watermark">
+                本地用户水印
+                <Switch
+                  id="preview-watermark"
+                  size="small"
+                  checked={fileId ? uploadWatermark : options.watermark}
+                  onChange={(watermark) => (fileId ? setUploadWatermark(watermark) : setOptions({ ...options, watermark }))}
+                />
+              </label>
+            )}
             <label htmlFor="preview-download">
               显示下载按钮
               <Switch id="preview-download" size="small" checked={options.download} onChange={(download) => setOptions({ ...options, download })} />
@@ -167,45 +288,48 @@ export default function FilePreviewDemo() {
             icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             onClick={() => setCollapsed(!collapsed)}
           />
-          <Segmented size="small" options={['自适应', '平板', '手机']} value={width} onChange={setWidth} />
-          <Flex flex={1} align="center" gap={8} ref={setToolbar} style={{ minWidth: 0, overflow: 'hidden' }} />
-          {fileId ? (
-            <Button type="text" size="small" title="返回示例" aria-label="返回示例" icon={<CloseOutlined />} onClick={() => setFileId(undefined)} />
-          ) : (
-            <>
-              {options.download && (
-                <Button type="link" size="small" href={'/file/preview/' + sample.file} download={sample.name} icon={<DownloadOutlined />}>
-                  下载
-                </Button>
-              )}
-              <Button
-                type="text"
-                size="small"
-                title="重新加载预览"
-                aria-label="重新加载预览"
-                icon={<ReloadOutlined />}
-                onClick={() => setRevision((n) => n + 1)}
-              />
-            </>
+          {previewProvider && (
+            <Button
+              type={compare ? 'primary' : 'default'}
+              size="small"
+              aria-pressed={compare}
+              icon={<SplitCellsOutlined />}
+              onClick={() => setCompare(!compare)}
+            >
+              {compare ? '退出对比' : '双窗对比'}
+            </Button>
           )}
+          {!compare && <Segmented size="small" options={['自适应', '平板', '手机']} value={width} onChange={setWidth} />}
+          <strong className={styles.filename} title={fileId ? uploadName : sample.name}>
+            {fileId ? uploadName : sample.name}
+          </strong>
+          {options.download &&
+            (fileId ? (
+              <Button type="link" size="small" onClick={() => fileSaveApi.openFile(fileId)} icon={<DownloadOutlined />}>
+                下载
+              </Button>
+            ) : (
+              <Button type="link" size="small" href={'/file/preview/' + sample.file} download={sample.name} icon={<DownloadOutlined />}>
+                下载
+              </Button>
+            ))}
+          {fileId && <Button type="text" size="small" title="返回示例" aria-label="返回示例" icon={<CloseOutlined />} onClick={() => setFileId(undefined)} />}
         </div>
         <div className={styles.stage}>
-          <div className={styles.reader} style={{ maxWidth: width === '手机' ? 390 : width === '平板' ? 768 : '100%' }}>
-            {fileId ? (
-              <FilePreview key={fileId} fileId={fileId} toolbarContainer={toolbar} watermark={uploadWatermark} download={options.download} />
-            ) : (
-              <SampleFilePreview
-                key={revision}
-                file={sample.file}
-                name={sample.name}
-                dark={options.theme === '跟随' ? themeDark : options.theme === '深色'}
-                watermark={options.watermark}
-                download={options.download}
-                mode={options.mode === '完整' ? 'full' : 'compact'}
-                page={options.page}
-                zoom={options.zoom}
+          <div
+            className={compare ? styles.compare : styles.reader}
+            style={{ maxWidth: compare ? '100%' : width === '手机' ? 390 : width === '平板' ? 768 : '100%' }}
+          >
+            {(compare ? (['embedded', 'standalone'] as const) : [engine]).map((side) => (
+              <PreviewPane
+                key={[side, fileId || sample.file, revision].join(':')}
+                engine={side}
+                fileId={fileId}
+                sample={sample}
+                options={options}
+                uploadWatermark={uploadWatermark}
               />
-            )}
+            ))}
           </div>
         </div>
       </div>
